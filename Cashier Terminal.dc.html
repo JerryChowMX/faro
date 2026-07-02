@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/fonts.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/colors.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/typography.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/spacing.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/base.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/styles.css">
+  <script src="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/_ds_bundle.js"></script>
+  <style>
+    html, body { margin: 0; background: #E7E2D8; }
+    .faro-btn.cobrar-cta { height: 88px !important; padding: 0 28px !important; font-size: 23px !important; border-radius: 14px !important; gap: 14px !important; letter-spacing: -0.01em !important; box-shadow: 0 10px 24px rgba(168,93,38,0.28); }
+    @keyframes faroToastIn { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+    @keyframes faroPopIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes faroDotPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+    @keyframes faroScrim { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes faroDialogIn { from { opacity: 0; transform: translateY(14px) scale(0.985); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes faroBandIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</helmet>
+<div data-screen-label="Faro · Terminal de cobro" style="width: 1366px; height: 768px; background: var(--bg); display: flex; font-family: var(--font-sans); color: var(--text-primary); overflow: hidden; position: relative;">
+
+  <!-- ============ LEFT ZONE — Active Ledger (60%) ============ -->
+  <div style="flex: 0 0 60%; height: 100%; display: flex; flex-direction: column; padding: 22px 22px 20px 26px; box-sizing: border-box; gap: 16px; border-right: 1px solid var(--border);">
+
+    <!-- Header: logo + search + scanner -->
+    <div style="display: flex; align-items: center; gap: 18px; flex: none; position: relative; z-index: 60;">
+      <div style="display: flex; align-items: baseline; flex: none;">
+        <span style="font-family: var(--font-serif); font-weight: 800; font-size: 34px; letter-spacing: -0.03em; color: var(--text-primary); line-height: 1;">Faro</span>
+        <span style="font-family: var(--font-serif); font-weight: 800; font-size: 34px; color: var(--cognac); line-height: 1;">.</span>
+      </div>
+
+      <!-- search + popover -->
+      <div style="flex: 1; min-width: 0; position: relative;">
+        <div style="height: 58px; display: flex; align-items: center; gap: 12px; background: var(--surface-raised); border: 1px solid {{ searchBorder }}; border-radius: 14px; padding: 0 14px 0 16px; box-shadow: var(--shadow-sm);">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="var(--text-secondary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none;"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+          <input type="text" value="{{ query }}" onChange="{{ onQuery }}" onKeyDown="{{ onKey }}" placeholder="Buscar producto (El Autocompletado IA está activo)..." style="flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-family: var(--font-sans); font-size: 17px; color: var(--text-primary); height: 100%;" />
+          <div style="flex: none;">
+            <x-import component-from-global-scope="FaroDesignSystem_d3703a.Badge" tone="pine" pill="true" hint-size="auto,24px">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.9 15.5A2 2 0 0 0 8.5 14L2.4 12.5a.5.5 0 0 1 0-1L8.5 10a2 2 0 0 0 1.4-1.4L11.5 2.4a.5.5 0 0 1 1 0L14 8.5a2 2 0 0 0 1.4 1.4l6.1 1.5a.5.5 0 0 1 0 1L15.5 14a2 2 0 0 0-1.4 1.4l-1.6 6.1a.5.5 0 0 1-1 0z"></path></svg>
+              IA activa
+            </x-import>
+          </div>
+          <button onClick="{{ noop }}" style="flex: none; width: 46px; height: 46px; border: none; border-radius: 11px; background: var(--cognac); color: var(--text-on-brand); display: inline-flex; align-items: center; justify-content: center; cursor: pointer;" style-active="transform: scale(0.94);" aria-label="Dictar producto">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" x2="12" y1="19" y2="22"></line></svg>
+          </button>
+        </div>
+
+        <!-- results popover -->
+        <sc-if value="{{ showPopover }}" hint-placeholder-val="{{ false }}">
+          <div style="position: absolute; top: calc(100% + 8px); left: 0; right: 0; z-index: 80; background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: 14px; box-shadow: var(--shadow-xl); overflow: hidden;">
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 11px 16px; border-bottom: 1px solid var(--border); background: var(--surface);">
+              <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-tertiary);">{{ resultsLabel }}</span>
+              <span style="font-size: 11.5px; color: var(--text-tertiary);">↑↓ moverse · ⏎ agregar · esc</span>
+            </div>
+            <sc-if value="{{ hasResults }}" hint-placeholder-val="{{ true }}">
+              <div style="max-height: 312px; overflow-y: auto;">
+                <sc-for list="{{ results }}" as="r" hint-placeholder-count="3">
+                  <div onMouseDown="{{ r.add }}" style="display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 14px; padding: 12px 16px; cursor: pointer; border-bottom: 1px solid var(--border); background: {{ r.bg }};">
+                    <div style="min-width: 0;">
+                      <div style="display: flex; align-items: center; gap: 8px;">
+                        <span style="font-size: 15.5px; font-weight: 600; color: var(--text-primary); letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ r.name }}</span>
+                        <sc-if value="{{ r.suggested }}" hint-placeholder-val="{{ false }}">
+                          <span style="flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--pine); background: var(--pine-wash); padding: 2px 7px; border-radius: 999px;">
+                            <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.9 15.5A2 2 0 0 0 8.5 14L2.4 12.5a.5.5 0 0 1 0-1L8.5 10a2 2 0 0 0 1.4-1.4L11.5 2.4a.5.5 0 0 1 1 0L14 8.5a2 2 0 0 0 1.4 1.4l6.1 1.5a.5.5 0 0 1 0 1L15.5 14a2 2 0 0 0-1.4 1.4l-1.6 6.1a.5.5 0 0 1-1 0z"></path></svg>
+                            Faro IA
+                          </span>
+                        </sc-if>
+                      </div>
+                      <div style="font-size: 12.5px; color: var(--text-secondary); margin-top: 2px;">{{ r.sku }} · {{ r.sub }} · <span style="color: {{ r.stockColor }};">{{ r.stockStr }}</span></div>
+                    </div>
+                    <div style="text-align: right;">
+                      <div style="font-size: 16px; font-weight: 600; color: var(--text-primary); font-variant-numeric: tabular-nums; letter-spacing: -0.01em;">{{ r.priceStr }}</div>
+                      <div style="font-size: 11px; color: var(--text-tertiary);">{{ r.addHint }}</div>
+                    </div>
+                  </div>
+                </sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{ noResults }}" hint-placeholder-val="{{ false }}">
+              <div style="padding: 22px 16px; text-align: center; font-size: 14px; color: var(--text-secondary);">Sin resultados para "{{ query }}"</div>
+            </sc-if>
+          </div>
+        </sc-if>
+      </div>
+
+      <!-- scanner pill -->
+      <button onClick="{{ scanNext }}" style="flex: none; display: inline-flex; align-items: center; gap: 9px; height: 44px; padding: 0 16px; border: 1px solid var(--pine-soft); border-radius: 12px; background: var(--pine-wash); color: var(--pine); cursor: pointer; font-family: var(--font-sans); font-size: 13.5px; font-weight: 600;" style-active="transform: scale(0.97);" title="Simular escaneo de código de barras">
+        <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--pine); animation: faroDotPulse 1.8s var(--ease-in-out) infinite;"></span>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5v14"></path><path d="M8 5v14"></path><path d="M12 5v14"></path><path d="M17 5v14"></path><path d="M21 5v14"></path></svg>
+        Escáner listo
+      </button>
+    </div>
+
+    <!-- B2B client profile band (only in Mayoreo) -->
+    <sc-if value="{{ isMayoreo }}" hint-placeholder-val="{{ false }}">
+      <div style="flex: none; display: flex; align-items: center; gap: 18px; background: var(--surface-raised); border: 1px solid var(--cognac-soft); border-radius: 14px; padding: 14px 20px; box-shadow: inset 4px 0 0 var(--cognac), var(--shadow-sm);">
+        <div style="flex: none; width: 48px; height: 48px; border-radius: 12px; background: var(--cognac-wash); color: var(--cognac-deep); display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-serif); font-weight: 800; font-size: 18px; letter-spacing: -0.02em;">CS</div>
+        <div style="flex: 1; min-width: 0;">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span style="font-size: 16.5px; font-weight: 600; color: var(--text-primary); letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ client.name }}</span>
+            <span style="flex: none; display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--cognac-deep); background: var(--cognac-wash); padding: 3px 9px; border-radius: 999px;">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.9 5.8a2 2 0 0 1-1.3 1.3L3 12l5.8 1.9a2 2 0 0 1 1.3 1.3L12 21l1.9-5.8a2 2 0 0 1 1.3-1.3L21 12l-5.8-1.9a2 2 0 0 1-1.3-1.3z"></path></svg>
+              {{ client.tier }}
+            </span>
+          </div>
+          <div style="font-size: 12.5px; color: var(--text-secondary); margin-top: 3px; display: flex; align-items: center; gap: 14px;">
+            <span>RFC {{ client.rfc }}</span>
+            <span style="color: var(--border-strong);">|</span>
+            <span>{{ client.contact }}</span>
+          </div>
+        </div>
+        <div style="flex: none; width: 256px; border-left: 1px solid var(--border); padding-left: 20px;">
+          <div style="display: flex; align-items: baseline; justify-content: space-between;">
+            <span style="font-size: 10.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-tertiary);">Crédito disponible</span>
+            <span style="font-size: 11.5px; color: var(--text-tertiary);">de {{ client.lineStr }}</span>
+          </div>
+          <div style="font-size: 22px; font-weight: 700; font-family: var(--font-serif); color: var(--pine); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; margin: 2px 0 7px;">{{ client.availStr }}</div>
+          <div style="height: 7px; border-radius: 999px; background: var(--border); overflow: hidden;">
+            <div style="height: 100%; width: {{ client.usedPct }}; background: var(--cognac); border-radius: 999px;"></div>
+          </div>
+        </div>
+      </div>
+    </sc-if>
+
+    <!-- Cart card -->
+    <div style="flex: 1; min-height: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; overflow: hidden;">
+      <!-- table header -->
+      <div style="display: grid; grid-template-columns: 150px 1fr 158px 168px; align-items: center; padding: 16px 22px 12px; border-bottom: 1px solid var(--border);">
+        <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-tertiary);">Cant.</div>
+        <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-tertiary);">Producto</div>
+        <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-tertiary); text-align: right;">{{ unitColLabel }}</div>
+        <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-tertiary); text-align: right;">Importe</div>
+      </div>
+      <!-- rows -->
+      <div id="faro-cart-scroll" style="flex: 1; min-height: 0; overflow-y: auto; position: relative;">
+        <sc-for list="{{ items }}" as="item" hint-placeholder-count="4">
+          <div data-row="{{ item.id }}" onClick="{{ item.select }}" style="display: grid; grid-template-columns: 150px 1fr 158px 168px; align-items: center; padding: 14px 22px; border-bottom: 1px solid var(--border); cursor: pointer; box-shadow: inset 3px 0 0 {{ item.accent }}; background: {{ item.rowBg }}; transition: background 240ms var(--ease-out);">
+            <!-- qty stepper -->
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <button onClick="{{ item.dec }}" style="width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--border-strong); background: var(--surface-raised); color: var(--text-primary); font-size: 20px; font-weight: 600; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;" style-active="transform: scale(0.92);">−</button>
+              <span style="min-width: 26px; text-align: center; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums;">{{ item.qty }}</span>
+              <button onClick="{{ item.inc }}" style="width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--border-strong); background: var(--surface-raised); color: var(--text-primary); font-size: 20px; font-weight: 600; line-height: 1; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;" style-active="transform: scale(0.92);">+</button>
+            </div>
+            <div style="min-width: 0; padding-right: 12px;">
+              <div style="font-size: 16px; font-weight: 600; color: var(--text-primary); letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">{{ item.name }}</div>
+              <div style="font-size: 12.5px; color: var(--text-secondary); margin-top: 2px; display: flex; align-items: center; gap: 7px;">
+                <span>{{ item.sub }}</span>
+                <sc-if value="{{ item.justAdded }}" hint-placeholder-val="{{ false }}">
+                  <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--pine);">
+                    <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
+                    {{ item.addedLabel }}
+                  </span>
+                </sc-if>
+              </div>
+            </div>
+            <div style="text-align: right;">
+              <sc-if value="{{ item.showRetail }}" hint-placeholder-val="{{ false }}">
+                <div style="font-size: 12px; color: var(--text-tertiary); text-decoration: line-through; font-variant-numeric: tabular-nums;">{{ item.retailStr }}</div>
+              </sc-if>
+              <div style="font-size: 16px; color: {{ item.unitColor }}; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; font-weight: {{ item.unitWeight }};">{{ item.unitStr }}</div>
+            </div>
+            <div style="text-align: right; font-size: 17px; font-weight: 600; color: var(--text-primary); font-variant-numeric: tabular-nums; letter-spacing: -0.01em;">{{ item.totalStr }}</div>
+          </div>
+        </sc-for>
+      </div>
+    </div>
+
+    <!-- Bottom: mode toggle -->
+    <div style="flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px;">
+      <div style="display: inline-flex; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 5px;">
+        <button onClick="{{ setMostrador }}" style="display: inline-flex; align-items: center; gap: 9px; padding: 9px 20px; border: none; border-radius: 999px; cursor: pointer; font-family: var(--font-sans); font-size: 15px; font-weight: 600; letter-spacing: -0.01em; transition: background 160ms var(--ease-out), color 160ms var(--ease-out); background: {{ mostradorBg }}; color: {{ mostradorColor }};">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m2 7 4.41-4.41A2 2 0 0 1 7.83 2h8.34a2 2 0 0 1 1.42.59L22 7"></path><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><path d="M15 22v-4a2 2 0 0 0-2-2h-2a2 2 0 0 0-2 2v4"></path><path d="M2 7h20"></path></svg>
+          Modo mostrador
+          <span style="font-size: 10px; font-weight: 700; letter-spacing: 0.08em; opacity: 0.65;">B2C</span>
+        </button>
+        <button onClick="{{ setMayoreo }}" style="display: inline-flex; align-items: center; gap: 9px; padding: 9px 20px; border: none; border-radius: 999px; cursor: pointer; font-family: var(--font-sans); font-size: 15px; font-weight: 600; letter-spacing: -0.01em; transition: background 160ms var(--ease-out), color 160ms var(--ease-out); background: {{ mayoreoBg }}; color: {{ mayoreoColor }};">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 4.27 9 5.15"></path><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg>
+          Modo mayoreo
+          <span style="font-size: 10px; font-weight: 700; letter-spacing: 0.08em; opacity: 0.65;">B2B</span>
+        </button>
+      </div>
+      <div style="font-size: 13px; color: var(--text-secondary);">{{ itemCount }} productos · {{ unitCount }} piezas</div>
+    </div>
+  </div>
+
+  <!-- ============ RIGHT ZONE — Action Zone (40%) ============ -->
+  <div style="flex: 1; height: 100%; display: flex; flex-direction: column; padding: 22px 26px 22px 22px; box-sizing: border-box; gap: 14px;">
+
+    <!-- Savings pill (B2B) -->
+    <sc-if value="{{ isMayoreo }}" hint-placeholder-val="{{ false }}">
+      <div style="flex: none; display: flex; align-items: center; gap: 9px; background: var(--pine-wash); color: var(--pine); border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 600;">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 17a5 5 0 0 0 10 0c0-2.76-2.5-5-5-3-2.5-2-5 .24-5 3Z"></path><path d="M12 17a5 5 0 0 0 10 0c0-2.76-2.5-5-5-3-2.5-2-5 .24-5 3Z"></path><path d="M7 14c3.22-2.91 4.29-8.75 5-12 1.66 2.38 4.94 9 5 12"></path></svg>
+        Precios mayoreo aplicados · ahorras {{ savingsStr }} vs. menudeo
+      </div>
+    </sc-if>
+
+    <!-- Summary block -->
+    <div style="flex: none;">
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 4px 2px 12px;">
+        <span style="font-size: 14.5px; color: var(--text-secondary);">Subtotal</span>
+        <span style="font-size: 16px; color: var(--text-primary); font-variant-numeric: tabular-nums; letter-spacing: -0.01em;">{{ subtotalStr }}</span>
+      </div>
+      <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 2px 14px; border-bottom: 1px solid var(--border);">
+        <span style="font-size: 14.5px; color: var(--text-secondary);">IVA (16%)</span>
+        <span style="font-size: 16px; color: var(--text-primary); font-variant-numeric: tabular-nums; letter-spacing: -0.01em;">{{ ivaStr }}</span>
+      </div>
+      <div style="display: flex; align-items: flex-end; justify-content: space-between; padding: 14px 2px 0;">
+        <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-tertiary); padding-bottom: 12px;">Total</span>
+        <div style="display: flex; align-items: baseline; gap: 5px;">
+          <span style="font-family: var(--font-serif); font-weight: 700; font-size: 26px; color: var(--text-secondary); line-height: 1;">$</span>
+          <span style="font-family: var(--font-serif); font-weight: 800; font-size: 58px; line-height: 0.95; letter-spacing: -0.03em; color: var(--text-primary); font-variant-numeric: tabular-nums;">{{ totalNumStr }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Recibido / Cambio strip -->
+    <div style="flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+      <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 16px;">
+        <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-tertiary);">Recibido</div>
+        <div style="font-size: 21px; font-weight: 600; color: var(--text-primary); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; margin-top: 3px;">{{ receivedStr }}</div>
+      </div>
+      <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 16px;">
+        <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-tertiary);">Cambio</div>
+        <div style="font-size: 21px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; margin-top: 3px; color: {{ changeColor }};">{{ changeStr }}</div>
+      </div>
+    </div>
+
+    <!-- Keypad -->
+    <div style="flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; gap: 11px;">
+      <sc-for list="{{ keys }}" as="key" hint-placeholder-count="12">
+        <button onClick="{{ key.press }}" style="border-radius: 13px; cursor: pointer; font-family: var(--font-sans); display: inline-flex; align-items: center; justify-content: center; transition: background 120ms var(--ease-out), transform 120ms var(--ease-out); font-size: {{ key.size }}; font-weight: 600; color: {{ key.color }}; background: {{ key.bg }}; border: 1px solid {{ key.border }};" style-active="transform: scale(0.96);">{{ key.label }}</button>
+      </sc-for>
+    </div>
+
+    <!-- Cobrar CTA -->
+    <div style="flex: none;">
+      <x-import component-from-global-scope="FaroDesignSystem_d3703a.Button" variant="primary" block="true" class-name="cobrar-cta" on-click="{{ onCobrar }}" hint-size="100%,88px">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"></rect><line x1="2" x2="22" y1="10" y2="10"></line></svg>
+        Cobrar {{ totalStr }}
+      </x-import>
+    </div>
+  </div>
+
+  <!-- ============ SPLIT-PAYMENT MODAL ============ -->
+  <sc-if value="{{ showSplit }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; inset: 0; z-index: 100; background: var(--overlay); display: flex; align-items: center; justify-content: center;">
+      <div data-screen-label="Dividir pago" style="width: 660px; max-height: 92%; background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: 20px; box-shadow: var(--shadow-xl); display: flex; flex-direction: column; overflow: hidden;">
+
+        <!-- header -->
+        <div style="display: flex; align-items: flex-start; justify-content: space-between; padding: 22px 26px 18px; border-bottom: 1px solid var(--border);">
+          <div>
+            <h2 style="margin: 0; font-family: var(--font-serif); font-weight: 800; font-size: 24px; letter-spacing: -0.02em; color: var(--text-primary);">Dividir pago</h2>
+            <p style="margin: 4px 0 0; font-size: 13.5px; color: var(--text-secondary);">Combina efectivo, tarjeta {{ creditCopy }} hasta cubrir el total.</p>
+          </div>
+          <button onClick="{{ closeSplit }}" style="flex: none; width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text-secondary); cursor: pointer; display: inline-flex; align-items: center; justify-content: center;" style-active="transform: scale(0.94);" aria-label="Cerrar">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+          </button>
+        </div>
+
+        <!-- total + remaining -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 20px 26px 4px;">
+          <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 13px 16px;">
+            <div style="font-size: 10.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-tertiary);">Total a cobrar</div>
+            <div style="font-family: var(--font-serif); font-weight: 800; font-size: 28px; color: var(--text-primary); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; margin-top: 2px;">{{ totalStr }}</div>
+          </div>
+          <div style="background: {{ remainingBg }}; border: 1px solid {{ remainingBorder }}; border-radius: 12px; padding: 13px 16px;">
+            <div style="font-size: 10.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: {{ remainingColor }};">{{ remainingLabel }}</div>
+            <div style="font-family: var(--font-serif); font-weight: 800; font-size: 28px; color: {{ remainingColor }}; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; margin-top: 2px;">{{ remainingValStr }}</div>
+          </div>
+        </div>
+
+        <!-- method tiles -->
+        <div style="padding: 14px 26px 6px;">
+          <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 10px;">Agregar método — toma el restante</div>
+          <div style="display: grid; grid-template-columns: repeat({{ methodCols }}, 1fr); gap: 10px;">
+            <sc-for list="{{ methods }}" as="m" hint-placeholder-count="3">
+              <button onClick="{{ m.add }}" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; height: 78px; border-radius: 12px; border: 1px solid var(--border-strong); background: var(--surface); color: var(--text-primary); cursor: pointer; font-family: var(--font-sans); transition: background 120ms var(--ease-out), border-color 120ms var(--ease-out);" style-hover="background: var(--surface-raised); border-color: var(--cognac);" style-active="transform: scale(0.97);">
+                <span style="color: {{ m.color }};" data-method-glyph="{{ m.key }}"></span>
+                <span style="font-size: 13px; font-weight: 600;">{{ m.label }}</span>
+              </button>
+            </sc-for>
+          </div>
+        </div>
+
+        <!-- payment lines -->
+        <div style="flex: 1; min-height: 0; overflow-y: auto; padding: 12px 26px 0;">
+          <sc-if value="{{ hasPayments }}" hint-placeholder-val="{{ true }}">
+            <div style="display: flex; flex-direction: column; gap: 10px;">
+              <sc-for list="{{ payments }}" as="p" hint-placeholder-count="2">
+                <div style="display: flex; align-items: center; gap: 14px; background: var(--surface); border: 1px solid var(--border); border-left: 4px solid {{ p.color }}; border-radius: 12px; padding: 12px 14px 12px 16px;">
+                  <span style="color: {{ p.color }};" data-method-glyph="{{ p.key }}"></span>
+                  <div style="flex: 1; min-width: 0;">
+                    <div style="font-size: 14.5px; font-weight: 600; color: var(--text-primary);">{{ p.label }}</div>
+                    <div style="font-size: 11.5px; color: var(--text-tertiary);">{{ p.note }}</div>
+                  </div>
+                  <div style="display: flex; align-items: center; gap: 8px; background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: 10px; padding: 0 12px; height: 46px;">
+                    <span style="font-size: 16px; color: var(--text-secondary); font-weight: 600;">$</span>
+                    <input type="text" inputmode="decimal" value="{{ p.amountStr }}" onChange="{{ p.onAmount }}" style="width: 110px; border: none; outline: none; background: transparent; text-align: right; font-family: var(--font-sans); font-size: 18px; font-weight: 600; color: var(--text-primary); font-variant-numeric: tabular-nums;" />
+                  </div>
+                  <button onClick="{{ p.remove }}" style="flex: none; width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border); background: transparent; color: var(--text-tertiary); cursor: pointer; display: inline-flex; align-items: center; justify-content: center;" style-hover="color: var(--negative); border-color: var(--negative);" style-active="transform: scale(0.94);" aria-label="Quitar">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"></path><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"></path><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg>
+                  </button>
+                </div>
+              </sc-for>
+            </div>
+          </sc-if>
+          <sc-if value="{{ noPayments }}" hint-placeholder-val="{{ false }}">
+            <div style="text-align: center; padding: 18px 16px 22px; font-size: 13.5px; color: var(--text-secondary);">Toca un método arriba para empezar a repartir el cobro.</div>
+          </sc-if>
+        </div>
+
+        <!-- footer -->
+        <div style="display: flex; align-items: center; gap: 12px; padding: 16px 26px 22px; border-top: 1px solid var(--border); margin-top: 4px;">
+          <button onClick="{{ closeSplit }}" style="flex: none; height: 52px; padding: 0 22px; border-radius: 12px; border: 1px solid var(--border-strong); background: transparent; color: var(--text-primary); font-family: var(--font-sans); font-size: 16px; font-weight: 600; cursor: pointer;" style-hover="background: var(--surface);" style-active="transform: scale(0.99);">Cancelar</button>
+          <button onClick="{{ confirmSplit }}" style="flex: 1; height: 52px; border-radius: 12px; border: none; background: {{ confirmBg }}; color: var(--text-on-brand); font-family: var(--font-sans); font-size: 17px; font-weight: 600; letter-spacing: -0.01em; cursor: {{ confirmCursor }}; display: inline-flex; align-items: center; justify-content: center; gap: 10px; opacity: {{ confirmOpacity }};" style-active="transform: scale(0.99);">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
+            {{ confirmLabel }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- Toast -->
+  <sc-if value="{{ cobrado }}" hint-placeholder-val="{{ false }}">
+    <div style="position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); background: var(--pine); color: var(--alabaster-cream); padding: 14px 24px; border-radius: 12px; box-shadow: var(--shadow-lg); display: flex; align-items: center; gap: 12px; font-size: 15px; font-weight: 600; z-index: 110;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"></path></svg>
+      {{ cobradoMsg }}
+    </div>
+  </sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;: {&quot;width&quot;: 1366, &quot;height&quot;: 768}}">
+class Component extends DCLogic {
+  state = {
+    mode: 'mostrador',
+    selectedId: 1,
+    received: 0,
+    cobrado: false,
+    cobradoMsg: '',
+    query: '',
+    highlight: 0,
+    recentId: null,
+    recentScan: false,
+    scanIdx: 0,
+    showSplit: false,
+    payments: [],
+    payCounter: 0,
+    client: {
+      name: 'Constructora Saltillo S.A. de C.V.',
+      rfc: 'CSA-040712-9K3',
+      contact: 'Ing. Marisol Treviño',
+      tier: 'Tarifa mayoreo · Nivel 2',
+      creditLine: 250000,
+      creditUsed: 67600,
+    },
+    catalog: [
+      { id: 1, name: 'Cemento Tolteca CPC 30R 50 kg', sub: 'Saco · gris', sku: 'CEM-50', retail: 215, mayoreo: 192, stock: 64 },
+      { id: 2, name: 'Clavo para madera 2 pulgadas', sub: 'Granel · por kg', sku: 'CLA-2', retail: 38.5, mayoreo: 31, stock: 120 },
+      { id: 3, name: 'Varilla corrugada 3/8" · 12 m', sub: 'Pieza', sku: 'VAR-38', retail: 168, mayoreo: 149, stock: 38 },
+      { id: 4, name: 'Pintura vinílica blanca 19 L', sub: 'Cubeta · interior', sku: 'PIN-19', retail: 1240, mayoreo: 1095, stock: 12 },
+      { id: 5, name: 'Tubo PVC hidráulico 1" · 6 m', sub: 'Pieza', sku: 'PVC-1', retail: 89, mayoreo: 76, stock: 50 },
+      { id: 6, name: 'Cinta de aislar 19 mm negra', sub: 'Pieza', sku: 'CIN-19', retail: 18.5, mayoreo: 14, stock: 200 },
+      { id: 7, name: 'Disco de corte 7" para metal', sub: 'Pieza', sku: 'DIS-7', retail: 32, mayoreo: 26, stock: 85 },
+      { id: 8, name: 'Taquete de expansión 1/4"', sub: 'Granel · por pieza', sku: 'TAQ-14', retail: 2.5, mayoreo: 1.8, stock: 999 },
+      { id: 9, name: 'Silicón transparente 280 ml', sub: 'Cartucho', sku: 'SIL-280', retail: 64, mayoreo: 52, stock: 40 },
+      { id: 10, name: 'Cemento blanco premium 25 kg', sub: 'Saco', sku: 'CEM-B25', retail: 198, mayoreo: 175, stock: 22 },
+      { id: 11, name: 'Llave Stillson 14 pulgadas', sub: 'Pieza', sku: 'LLA-14', retail: 385, mayoreo: 330, stock: 9 },
+      { id: 12, name: 'Lija de agua grano 220', sub: 'Pliego', sku: 'LIJ-220', retail: 9.5, mayoreo: 7, stock: 150 },
+    ],
+    cart: [
+      { id: 1, qty: 8 },
+      { id: 3, qty: 14 },
+      { id: 4, qty: 3 },
+      { id: 5, qty: 20 },
+    ],
+  };
+
+  componentDidMount() { this.drawGlyphs(); }
+  componentDidUpdate() {
+    this.drawGlyphs();
+    if (this.state.recentId != null && this.state.recentId !== this._lastScrolled) {
+      this._lastScrolled = this.state.recentId;
+      requestAnimationFrame(() => {
+        const sc = document.getElementById('faro-cart-scroll');
+        const row = sc && sc.querySelector('[data-row="' + this.state.recentId + '"]');
+        if (sc && row) sc.scrollTop = row.offsetTop - sc.clientHeight / 2 + row.clientHeight / 2;
+      });
+    }
+    if (this.state.recentId == null) this._lastScrolled = null;
+  }
+
+  // SVG glyphs for payment methods, injected where data-method-glyph is present.
+  drawGlyphs() {
+    const G = {
+      efectivo: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="M6 12h.01M18 12h.01"></path></svg>',
+      tarjeta: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"></rect><line x1="2" x2="22" y1="10" y2="10"></line></svg>',
+      transferencia: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"></path><path d="M20 7H4"></path><path d="m8 21-4-4 4-4"></path><path d="M4 17h16"></path></svg>',
+      credito: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="21" y1="22" y2="22"></line><line x1="6" x2="6" y1="18" y2="11"></line><line x1="10" x2="10" y1="18" y2="11"></line><line x1="14" x2="14" y1="18" y2="11"></line><line x1="18" x2="18" y1="18" y2="11"></line><polygon points="12 2 20 7 4 7"></polygon></svg>',
+    };
+    document.querySelectorAll('[data-method-glyph]').forEach(el => {
+      const k = el.getAttribute('data-method-glyph');
+      if (G[k] && el.getAttribute('data-drawn') !== k) { el.innerHTML = G[k]; el.setAttribute('data-drawn', k); }
+    });
+  }
+
+  fmt(n) { return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+  prod(id) { return this.state.catalog.find(p => p.id === id); }
+  unitOf(p) { return this.state.mode === 'mayoreo' ? p.mayoreo : p.retail; }
+
+  cartTotal() {
+    const sub = this.state.cart.reduce((s, c) => s + this.unitOf(this.prod(c.id)) * c.qty, 0);
+    return sub * 1.16;
+  }
+
+  getResults(q) {
+    const query = (q == null ? this.state.query : q).trim().toLowerCase();
+    if (!query) return [];
+    return this.state.catalog.filter(p =>
+      p.name.toLowerCase().includes(query) || p.sku.toLowerCase().includes(query)
+    ).slice(0, 6);
+  }
+
+  addToCart(id, viaScan) {
+    this.setState(s => {
+      const ex = s.cart.find(c => c.id === id);
+      const cart = ex
+        ? s.cart.map(c => c.id === id ? { ...c, qty: c.qty + 1 } : c)
+        : [...s.cart, { id, qty: 1 }];
+      return { cart, query: '', highlight: 0, recentId: id, recentScan: !!viaScan, selectedId: id };
+    });
+    clearTimeout(this._flash);
+    this._flash = setTimeout(() => this.setState(s => s.recentId === id ? { recentId: null } : null), 1500);
+  }
+
+  changeQty(id, delta) {
+    this.setState(s => ({
+      cart: s.cart.map(c => c.id === id ? { ...c, qty: c.qty + delta } : c).filter(c => c.qty > 0),
+      selectedId: id,
+    }));
+  }
+
+  onQuery = (e) => this.setState({ query: e.target.value, highlight: 0 });
+  onKey = (e) => {
+    const res = this.getResults();
+    if (e.key === 'ArrowDown') { e.preventDefault(); this.setState(s => ({ highlight: Math.min(s.highlight + 1, Math.max(0, res.length - 1)) })); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); this.setState(s => ({ highlight: Math.max(0, s.highlight - 1) })); }
+    else if (e.key === 'Enter') { if (res.length) this.addToCart(res[Math.min(this.state.highlight, res.length - 1)].id); }
+    else if (e.key === 'Escape') { this.setState({ query: '', highlight: 0 }); }
+  };
+
+  scanNext = () => {
+    const cat = this.state.catalog;
+    const id = cat[this.state.scanIdx % cat.length].id;
+    this.setState(s => ({ scanIdx: s.scanIdx + 1 }));
+    this.addToCart(id, true);
+  };
+
+  keyPress(val) {
+    if (val === 'back') this.setState(s => ({ received: Math.floor(s.received / 10) }));
+    else if (val === 'enter') this.onCobrar();
+    else this.setState(s => ({ received: Math.min(s.received * 10 + Number(val), 9999999999) }));
+  }
+
+  // Cobrar opens the payment modal. Seed an Efectivo line from any keypad-entered cash.
+  onCobrar = () => {
+    const total = this.cartTotal();
+    if (total <= 0) return;
+    const rec = this.state.received / 100;
+    const seed = rec > 0
+      ? [{ pid: 1, method: 'efectivo', amountStr: rec.toFixed(2) }]
+      : [];
+    this.setState({ showSplit: true, payments: seed, payCounter: 2 });
+  };
+  closeSplit = () => this.setState({ showSplit: false });
+
+  paidSum() {
+    return this.state.payments.reduce((s, p) => s + (parseFloat(p.amountStr) || 0), 0);
+  }
+
+  addMethod(method) {
+    const remaining = Math.max(0, this.cartTotal() - this.paidSum());
+    this.setState(s => ({
+      payments: [...s.payments, { pid: s.payCounter, method, amountStr: remaining.toFixed(2) }],
+      payCounter: s.payCounter + 1,
+    }));
+  }
+  setPayAmount(pid, v) {
+    const clean = v.replace(/[^0-9.]/g, '');
+    this.setState(s => ({ payments: s.payments.map(p => p.pid === pid ? { ...p, amountStr: clean } : p) }));
+  }
+  removePay(pid) { this.setState(s => ({ payments: s.payments.filter(p => p.pid !== pid) })); }
+
+  confirmSplit = () => {
+    const total = this.cartTotal();
+    const paid = this.paidSum();
+    if (paid < total - 0.005) return;
+    const labels = { efectivo: 'efectivo', tarjeta: 'tarjeta', transferencia: 'transferencia', credito: 'crédito' };
+    const parts = this.state.payments
+      .filter(p => (parseFloat(p.amountStr) || 0) > 0)
+      .map(p => labels[p.method] + ' ' + this.fmt(parseFloat(p.amountStr) || 0));
+    const msg = 'Cobro registrado · ' + (parts.length ? parts.join(' + ') : this.fmt(total));
+    this.setState({ showSplit: false, cobrado: true, cobradoMsg: msg, payments: [], received: 0 });
+    clearTimeout(this._t);
+    this._t = setTimeout(() => this.setState({ cobrado: false }), 3200);
+  };
+
+  renderVals() {
+    const fmt = this.fmt.bind(this);
+    const isMay = this.state.mode === 'mayoreo';
+
+    const items = this.state.cart.map(c => {
+      const p = this.prod(c.id);
+      const unit = this.unitOf(p);
+      const line = unit * c.qty;
+      const selected = this.state.selectedId === c.id;
+      const recent = this.state.recentId === c.id;
+      return {
+        id: c.id, name: p.name, sub: p.sub, qty: c.qty,
+        unitStr: fmt(unit), totalStr: fmt(line),
+        retailStr: fmt(p.retail),
+        showRetail: isMay && p.mayoreo < p.retail,
+        unitColor: isMay ? 'var(--pine)' : 'var(--text-secondary)',
+        unitWeight: isMay ? '600' : '400',
+        rowBg: recent ? 'var(--pine-wash)' : (selected ? 'var(--cognac-wash)' : 'transparent'),
+        accent: recent ? 'var(--pine)' : (selected ? 'var(--cognac)' : 'transparent'),
+        justAdded: recent,
+        addedLabel: this.state.recentScan ? 'Escaneado' : 'Agregado',
+        select: () => this.setState({ selectedId: c.id }),
+        inc: () => this.changeQty(c.id, +1),
+        dec: () => this.changeQty(c.id, -1),
+      };
+    });
+
+    const subtotal = this.state.cart.reduce((s, c) => s + this.unitOf(this.prod(c.id)) * c.qty, 0);
+    const iva = subtotal * 0.16;
+    const total = subtotal + iva;
+    const savings = this.state.cart.reduce((s, c) => { const p = this.prod(c.id); return s + (p.retail - p.mayoreo) * c.qty; }, 0);
+    const received = this.state.received / 100;
+    const change = received - total;
+    const unitCount = this.state.cart.reduce((s, c) => s + c.qty, 0);
+
+    const rawResults = this.getResults();
+    const results = rawResults.map((p, i) => {
+      const inCart = this.state.cart.find(c => c.id === p.id);
+      const low = p.stock <= 12;
+      return {
+        id: p.id, name: p.name, sub: p.sub, sku: p.sku,
+        priceStr: fmt(this.unitOf(p)),
+        stockStr: p.stock + ' en stock',
+        stockColor: low ? 'var(--warning)' : 'var(--text-tertiary)',
+        suggested: i === 0,
+        addHint: inCart ? 'en ticket · +1' : 'agregar',
+        bg: i === this.state.highlight ? 'var(--cognac-wash)' : 'transparent',
+        add: () => this.addToCart(p.id),
+      };
+    });
+
+    const digit = (n) => ({ label: n, size: '26px', bg: 'var(--surface-raised)', color: 'var(--text-primary)', border: 'var(--border-strong)', press: () => this.keyPress(n) });
+    const keys = [
+      digit('7'), digit('8'), digit('9'),
+      digit('4'), digit('5'), digit('6'),
+      digit('1'), digit('2'), digit('3'),
+      { label: '⌫', size: '24px', bg: 'var(--surface)', color: 'var(--text-secondary)', border: 'var(--border)', press: () => this.keyPress('back') },
+      digit('0'),
+      { label: '↵', size: '26px', bg: 'var(--pine)', color: 'var(--alabaster-cream)', border: 'var(--pine)', press: () => this.keyPress('enter') },
+    ];
+
+    const queryActive = this.state.query.trim().length > 0;
+
+    // ---- split modal ----
+    const c = this.state.client;
+    const avail = c.creditLine - c.creditUsed;
+    const methodDefs = [
+      { key: 'efectivo', label: 'Efectivo', color: 'var(--pine)' },
+      { key: 'tarjeta', label: 'Tarjeta', color: 'var(--cognac)' },
+      { key: 'transferencia', label: 'Transferencia', color: 'var(--macchiato)' },
+    ];
+    if (isMay) methodDefs.push({ key: 'credito', label: 'Crédito Faro', color: 'var(--cognac-deep)' });
+    const methods = methodDefs.map(m => ({ ...m, add: () => this.addMethod(m.key) }));
+
+    const noteFor = (m) => m === 'credito'
+      ? ('A cuenta · ' + fmt(avail) + ' disp.')
+      : (m === 'efectivo' ? 'Pago en caja' : (m === 'tarjeta' ? 'Terminal bancaria' : 'SPEI / depósito'));
+    const payments = this.state.payments.map(p => {
+      const def = methodDefs.find(d => d.key === p.method) || { label: p.method, color: 'var(--text-secondary)' };
+      return {
+        pid: p.pid, key: p.method, label: def.label, color: def.color, note: noteFor(p.method),
+        amountStr: p.amountStr,
+        onAmount: (e) => this.setPayAmount(p.pid, e.target.value),
+        remove: () => this.removePay(p.pid),
+      };
+    });
+
+    const paid = this.paidSum();
+    const remaining = total - paid;
+    const covered = remaining <= 0.005;
+    const overpay = remaining < -0.005;
+
+    return {
+      items,
+      unitColLabel: isMay ? 'Precio mayoreo' : 'Precio unit.',
+      subtotalStr: fmt(subtotal),
+      ivaStr: fmt(iva),
+      totalStr: fmt(total),
+      totalNumStr: total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }),
+      savingsStr: fmt(savings),
+      receivedStr: fmt(received),
+      changeStr: fmt(Math.max(0, change)),
+      changeColor: this.state.received === 0 ? 'var(--text-disabled)' : (change >= 0 ? 'var(--pine)' : 'var(--negative)'),
+      itemCount: this.state.cart.length,
+      unitCount,
+      keys,
+      query: this.state.query,
+      onQuery: this.onQuery,
+      onKey: this.onKey,
+      showPopover: queryActive,
+      results,
+      hasResults: results.length > 0,
+      noResults: queryActive && results.length === 0,
+      resultsLabel: results.length > 0 ? 'Resultados · ' + results.length : 'Buscar',
+      searchBorder: queryActive ? 'var(--cognac)' : 'var(--border-strong)',
+      scanNext: this.scanNext,
+      isMayoreo: isMay,
+      client: {
+        name: c.name, rfc: c.rfc, contact: c.contact, tier: c.tier,
+        lineStr: fmt(c.creditLine), availStr: fmt(avail),
+        usedPct: Math.round((c.creditUsed / c.creditLine) * 100) + '%',
+      },
+      mostradorBg: isMay ? 'transparent' : 'var(--cognac)',
+      mostradorColor: isMay ? 'var(--text-secondary)' : 'var(--text-on-brand)',
+      mayoreoBg: isMay ? 'var(--cognac)' : 'transparent',
+      mayoreoColor: isMay ? 'var(--text-on-brand)' : 'var(--text-secondary)',
+      setMostrador: () => this.setState({ mode: 'mostrador' }),
+      setMayoreo: () => this.setState({ mode: 'mayoreo' }),
+      onCobrar: this.onCobrar,
+      // modal
+      showSplit: this.state.showSplit,
+      closeSplit: this.closeSplit,
+      creditCopy: isMay ? 'o crédito Faro' : '',
+      methods,
+      methodCols: methods.length,
+      payments,
+      hasPayments: payments.length > 0,
+      noPayments: payments.length === 0,
+      remainingLabel: overpay ? 'Cambio a devolver' : 'Restante por asignar',
+      remainingValStr: overpay ? fmt(-remaining) : fmt(Math.max(0, remaining)),
+      remainingColor: covered ? 'var(--pine)' : 'var(--cognac-deep)',
+      remainingBg: covered ? 'var(--pine-wash)' : 'var(--cognac-wash)',
+      remainingBorder: covered ? 'var(--pine-soft)' : 'var(--cognac-soft)',
+      confirmSplit: this.confirmSplit,
+      confirmBg: covered ? 'var(--cognac)' : 'var(--text-disabled)',
+      confirmOpacity: covered ? '1' : '0.6',
+      confirmCursor: covered ? 'pointer' : 'not-allowed',
+      confirmLabel: covered ? 'Confirmar cobro' : 'Falta por cubrir',
+      // toast
+      cobrado: this.state.cobrado,
+      cobradoMsg: this.state.cobradoMsg,
+      noop: () => {},
+    };
+  }
+}
+</script>
+</body>
+</html>

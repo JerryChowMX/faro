@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Faro · Reportes Conversacionales IA</title>
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/fonts.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/colors.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/typography.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/spacing.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/base.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/styles.css">
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <!-- Chart.js CDN for beautiful interactive charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="app.js"></script>
+  <style>
+    html, body {
+      margin: 0;
+      background: var(--bg);
+      font-family: var(--font-sans);
+      color: var(--text-primary);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .chat-container {
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .message {
+      max-width: 80%;
+      display: flex;
+      gap: 16px;
+      animation: messagePop 240ms var(--ease-out);
+    }
+    
+    @keyframes messagePop {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .message.user {
+      align-self: flex-end;
+      flex-direction: row-reverse;
+    }
+    
+    .message.ai {
+      align-self: flex-start;
+    }
+
+    .bubble {
+      padding: 16px 20px;
+      border-radius: var(--radius-lg);
+      line-height: 1.5;
+      font-size: 14.5px;
+      position: relative;
+    }
+
+    .message.user .bubble {
+      background: var(--cognac);
+      color: var(--text-on-brand);
+      border-top-right-radius: 4px;
+    }
+
+    .message.ai .bubble {
+      background: var(--surface-raised);
+      color: var(--text-primary);
+      border: 1px solid var(--border);
+      border-top-left-radius: 4px;
+    }
+
+    .avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .message.user .avatar {
+      background: var(--cognac-soft);
+      color: var(--cognac-deep);
+      font-family: var(--font-serif);
+      font-weight: 800;
+      font-size: 15px;
+    }
+    .message.ai .avatar {
+      background: var(--pine-wash);
+      color: var(--pine);
+      border: 1px solid var(--pine-soft);
+    }
+
+    .chat-input-area {
+      padding: 18px 24px;
+      background: var(--surface-raised);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .chat-input-box {
+      height: 52px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      padding: 0 10px 0 16px;
+      background: var(--surface);
+    }
+
+    .chat-input-box input {
+      flex: 1;
+      height: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-family: var(--font-sans);
+      font-size: 15px;
+      color: var(--text-primary);
+    }
+
+    .chart-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      margin-top: 14px;
+      width: 100%;
+      max-width: 500px;
+      box-sizing: border-box;
+    }
+    
+    .chip {
+      height: 34px;
+      padding: 0 14px;
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-pill);
+      background: var(--surface);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all var(--dur-fast) var(--ease-out);
+    }
+    .chip:hover {
+      background: var(--pine-wash);
+      border-color: var(--pine);
+      color: var(--pine-deep);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============ GLOBAL HEADER ============ -->
+  <header style="flex: none; height: 76px; padding: 0 48px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border);">
+    <div style="display: flex; align-items: center; gap: 30px;">
+      <div style="display: flex; align-items: baseline;">
+        <span style="font-family: var(--font-serif); font-weight: 800; font-size: 30px; letter-spacing: -0.03em; color: var(--text-primary); line-height: 1;">Faro</span>
+        <span style="font-family: var(--font-serif); font-weight: 800; font-size: 30px; color: var(--cognac); line-height: 1;">.</span>
+      </div>
+      <nav style="display: flex; align-items: center; gap: 4px;">
+        <a href="command-center.html" style="padding: 8px 14px; border-radius: var(--radius-md); font-size: 14px; font-weight: 500; color: var(--text-secondary); text-decoration: none;" style-hover="background: var(--surface);">Inicio</a>
+        <a href="inventario.html" style="padding: 8px 14px; border-radius: var(--radius-md); font-size: 14px; font-weight: 500; color: var(--text-secondary); text-decoration: none;" style-hover="background: var(--surface);">Inventario</a>
+        <a href="reportes.html" style="padding: 8px 14px; border-radius: var(--radius-md); font-size: 14px; font-weight: 600; color: var(--text-primary); text-decoration: none; background: var(--surface);">Reportes</a>
+        <a href="cuenta.html" style="padding: 8px 14px; border-radius: var(--radius-md); font-size: 14px; font-weight: 500; color: var(--text-secondary); text-decoration: none;" style-hover="background: var(--surface);">Cuenta</a>
+      </nav>
+    </div>
+    
+    <div style="display: flex; align-items: center; gap: 18px;">
+      <span style="font-size: 13px; color: var(--text-secondary);">Day Shift / Storefront</span>
+      <div style="display: flex; align-items: center; gap: 11px; padding: 5px 14px 5px 5px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface);">
+        <span style="width: 34px; height: 34px; border-radius: 50%; background: var(--cognac); color: var(--text-on-brand); display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-serif); font-weight: 800; font-size: 15px; letter-spacing: -0.02em;">MV</span>
+        <div style="display: flex; flex-direction: column; line-height: 1.15;">
+          <span style="font-size: 13.5px; font-weight: 600; color: var(--text-primary);">Marisol Vega</span>
+          <span style="font-size: 11.5px; color: var(--text-tertiary);">Ferretería San José</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ BODY ============ -->
+  <div style="flex: 1; min-height: 0; padding: 32px 48px 32px; display: flex; flex-direction: column; gap: 16px;">
+    
+    <!-- Title -->
+    <div style="flex-shrink: 0;">
+      <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--pine);">Faro IA · Inteligencia de negocio</span>
+      <h1 style="margin: 6px 0 2px; font-family: var(--font-serif); font-weight: 800; font-size: 38px; letter-spacing: -0.02em; color: var(--text-primary);">Reporte Conversacional</h1>
+    </div>
+
+    <!-- Chat Card Wrapper -->
+    <div class="chat-container">
+      
+      <!-- Message history scroll area -->
+      <div class="chat-messages" id="chat-messages-container">
+        
+        <!-- Welcome Message -->
+        <div class="message ai">
+          <div class="avatar"><i data-lucide="sparkles" size="18"></i></div>
+          <div class="bubble">
+            <div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--pine); margin-bottom: 4px;">Faro IA</div>
+            <p style="margin: 0; font-size: 14.5px;">Hola Marisol. Analicé el cierre parcial de hoy. Registramos ventas por <strong>$42,500.00</strong>. ¿Qué reporte te gustaría ver hoy?</p>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Action Panel & input -->
+      <div class="chat-input-area">
+        <!-- Quick Chip Shortcuts -->
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <button class="chip" onclick="askPreset('Desglose de cobros de hoy', 'metodos')">
+            <i data-lucide="pie-chart" size="13" style="color: var(--pine);"></i> Desglose de cobros de hoy
+          </button>
+          <button class="chip" onclick="askPreset('Ventas de la semana', 'semana')">
+            <i data-lucide="bar-chart-2" size="13" style="color: var(--pine);"></i> Ventas de la semana
+          </button>
+          <button class="chip" onclick="askPreset('Productos más vendidos', 'productos')">
+            <i data-lucide="trending-up" size="13" style="color: var(--pine);"></i> Productos más vendidos
+          </button>
+        </div>
+
+        <!-- Input Box -->
+        <form onsubmit="handleSend(event)">
+          <div class="chat-input-box">
+            <input type="text" id="chat-input-field" placeholder="Pregunta a Faro IA (ej. ¿cuánto vendimos hoy?)..." autocomplete="off" />
+            <button type="submit" style="border: none; background: var(--cognac); color: var(--text-on-brand); width: 38px; height: 38px; border-radius: 9px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer;">
+              <i data-lucide="arrow-up" size="18"></i>
+            </button>
+          </div>
+        </form>
+      </div>
+
+    </div>
+
+  </div>
+
+  <script>
+    let chartCounter = 0;
+
+    function handleSend(e) {
+      if (e) e.preventDefault();
+      const input = document.getElementById('chat-input-field');
+      const val = input.value;
+      if (!val.trim()) return;
+
+      appendMessage(val, 'user');
+      input.value = '';
+
+      // Mock processing delay
+      setTimeout(() => {
+        const text = Faro.getAiResponse(val);
+        appendMessage(text, 'ai');
+      }, 600);
+    }
+
+    function askPreset(promptText, key) {
+      appendMessage(promptText, 'user');
+      
+      // Load chart layout based on preset key
+      setTimeout(() => {
+        if (key === 'metodos') {
+          const text = "Aquí tienes el desglose de ventas por método de pago registradas hoy. El efectivo y la tarjeta dominan el volumen de caja:";
+          appendChartMessage(text, 'pie', getMethodsData());
+        } else if (key === 'semana') {
+          const text = "Este es el histórico de ventas de los últimos 7 días de operación en Ferretería San José:";
+          appendChartMessage(text, 'bar', getWeeklyData());
+        } else if (key === 'productos') {
+          const text = "Aquí están los 5 productos con mayor rotación en las últimas 24 horas:";
+          appendChartMessage(text, 'horizontalBar', getTopProductsData());
+        }
+      }, 600);
+    }
+
+    function appendMessage(text, sender) {
+      const container = document.getElementById('chat-messages-container');
+      const msg = document.createElement('div');
+      msg.className = `message ${sender}`;
+
+      const avatarHtml = sender === 'user' 
+        ? '<div class="avatar">MV</div>' 
+        : '<div class="avatar"><i data-lucide="sparkles" size="18"></i></div>';
+
+      const bubbleLabel = sender === 'user' ? 'Tú' : 'Faro IA';
+      const labelColor = sender === 'user' ? 'var(--text-on-brand)' : 'var(--pine)';
+
+      msg.innerHTML = `
+        ${avatarHtml}
+        <div class="bubble">
+          <div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: ${labelColor}; margin-bottom: 4px;">${bubbleLabel}</div>
+          <p style="margin: 0; font-size: 14.5px;">${text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}</p>
+        </div>
+      `;
+
+      container.appendChild(msg);
+      container.scrollTop = container.scrollHeight;
+      lucide.createIcons();
+    }
+
+    function appendChartMessage(text, chartType, chartData) {
+      const container = document.getElementById('chat-messages-container');
+      const msg = document.createElement('div');
+      msg.className = 'message ai';
+
+      const chartId = `faro-chart-${chartCounter++}`;
+
+      msg.innerHTML = `
+        <div class="avatar"><i data-lucide="sparkles" size="18"></i></div>
+        <div class="bubble">
+          <div style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; color: var(--pine); margin-bottom: 4px;">Faro IA</div>
+          <p style="margin: 0; font-size: 14.5px;">${text}</p>
+          <div class="chart-card">
+            <canvas id="${chartId}" style="width: 100%; height: 260px;"></canvas>
+          </div>
+        </div>
+      `;
+
+      container.appendChild(msg);
+      container.scrollTop = container.scrollHeight;
+      lucide.createIcons();
+
+      // Render chart via Chart.js
+      const ctx = document.getElementById(chartId).getContext('2d');
+      const fontColor = Faro.getTheme() === 'dark' ? '#EFECE5' : '#2B2624';
+      const gridColor = Faro.getTheme() === 'dark' ? '#3D3835' : '#DED9CF';
+
+      let config = {
+        type: chartType === 'horizontalBar' ? 'bar' : chartType,
+        data: chartData.data,
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: {
+                color: fontColor,
+                font: { family: 'Inter', size: 11 }
+              }
+            }
+          }
+        }
+      };
+
+      if (chartType === 'bar' || chartType === 'horizontalBar') {
+        config.options.scales = {
+          x: {
+            grid: { color: gridColor },
+            ticks: { color: fontColor, font: { family: 'Inter', size: 10 } }
+          },
+          y: {
+            grid: { color: gridColor },
+            ticks: { color: fontColor, font: { family: 'Inter', size: 10 } }
+          }
+        };
+
+        if (chartType === 'horizontalBar') {
+          config.options.indexAxis = 'y';
+        }
+      }
+
+      new Chart(ctx, config);
+    }
+
+    // --- CHART DATA GENERATORS ---
+    function getMethodsData() {
+      const txs = Faro.getTransactions();
+      let cash = 12000, card = 0, spei = 0, credit = 0;
+
+      txs.forEach(t => {
+        if (t.method.includes('efectivo')) cash += t.total;
+        if (t.method.includes('tarjeta')) card += t.total;
+        if (t.method.includes('transferencia')) spei += t.total;
+        if (t.method.includes('credito')) credit += t.total;
+      });
+
+      return {
+        data: {
+          labels: ['Efectivo', 'Tarjeta', 'SPEI', 'Crédito'],
+          datasets: [{
+            data: [cash, card, spei, credit],
+            backgroundColor: ['#4A5D52', '#C87433', '#6B635E', '#A85D26'],
+            borderWidth: 0
+          }]
+        }
+      };
+    }
+
+    function getWeeklyData() {
+      return {
+        data: {
+          labels: ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom'],
+          datasets: [{
+            label: 'Ventas ($)',
+            data: [31200, 28400, 35600, 42500, 48900, 24000, 12000],
+            backgroundColor: '#4A5D52',
+            borderRadius: 6
+          }]
+        }
+      };
+    }
+
+    function getTopProductsData() {
+      return {
+        data: {
+          labels: ['Cemento Tolteca', 'Varilla 3/8"', 'Pintura Blanca', 'Tubo PVC 1"', 'Cinta Aislante'],
+          datasets: [{
+            label: 'Piezas Vendidas',
+            data: [42, 28, 14, 25, 60],
+            backgroundColor: '#C87433',
+            borderRadius: 6
+          }]
+        }
+      };
+    }
+  </script>
+</body>
+</html>

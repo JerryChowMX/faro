@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Faro · Terminal de Cobro</title>
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/fonts.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/colors.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/typography.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/spacing.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/base.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/styles.css">
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="app.js"></script>
+  <style>
+    html, body {
+      margin: 0;
+      background: var(--bg);
+      font-family: var(--font-sans);
+      color: var(--text-primary);
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .cobrar-cta {
+      height: 88px !important;
+      padding: 0 28px !important;
+      font-size: 23px !important;
+      border-radius: 14px !important;
+      gap: 14px !important;
+      letter-spacing: -0.01em !important;
+      box-shadow: 0 10px 24px rgba(168,93,38,0.28);
+      background: var(--cognac);
+      color: var(--text-on-brand);
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      font-weight: 700;
+      transition: background var(--dur-fast) var(--ease-out), transform var(--dur-fast) var(--ease-out);
+    }
+    .cobrar-cta:hover {
+      background: var(--cognac-deep);
+    }
+    .cobrar-cta:active {
+      transform: scale(0.98);
+    }
+
+    @keyframes faroToastIn { from { opacity: 0; transform: translate(-50%, 12px); } to { opacity: 1; transform: translate(-50%, 0); } }
+    @keyframes faroPopIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes faroDotPulse { 0%,100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+    .faro-searchlight-input::placeholder { color: var(--text-disabled); opacity: 1; }
+    
+    .keypad-btn {
+      border-radius: 13px;
+      cursor: pointer;
+      font-family: var(--font-sans);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 120ms var(--ease-out), transform 120ms var(--ease-out);
+      font-size: 26px;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: var(--surface-raised);
+      border: 1px solid var(--border-strong);
+    }
+    .keypad-btn:active {
+      transform: scale(0.95);
+    }
+    
+    .cart-row-active {
+      background: var(--cognac-wash);
+      box-shadow: inset 3px 0 0 var(--cognac);
+    }
+    .cart-row-recent {
+      background: var(--pine-wash);
+      box-shadow: inset 3px 0 0 var(--pine);
+    }
+  </style>
+</head>
+<body>
+
+  <div style="width: 100%; height: 100%; display: flex; overflow: hidden; position: relative;">
+
+    <!-- ============ LEFT ZONE — Active Ledger (60%) ============ -->
+    <div style="flex: 0 0 60%; height: 100%; display: flex; flex-direction: column; padding: 22px 22px 20px 26px; box-sizing: border-box; gap: 16px; border-right: 1px solid var(--border);">
+
+      <!-- Header: logo + search + scanner -->
+      <div style="display: flex; align-items: center; gap: 18px; flex: none; position: relative; z-index: 60;">
+        <div style="display: flex; align-items: baseline; flex: none;">
+          <span style="font-family: var(--font-serif); font-weight: 800; font-size: 34px; letter-spacing: -0.03em; color: var(--text-primary); line-height: 1;">Faro</span>
+          <span style="font-family: var(--font-serif); font-weight: 800; font-size: 34px; color: var(--cognac); line-height: 1;">.</span>
+        </div>
+
+        <!-- search + popover -->
+        <div style="flex: 1; min-width: 0; position: relative;">
+          <div style="height: 58px; display: flex; align-items: center; gap: 12px; background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: 14px; padding: 0 14px 0 16px; box-shadow: var(--shadow-sm);" id="search-input-border">
+            <i data-lucide="search" style="color: var(--text-secondary);"></i>
+            <input type="text" id="cashier-search" placeholder="Buscar producto (El Autocompletado IA está activo)..." style="flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-family: var(--font-sans); font-size: 17px; color: var(--text-primary); height: 100%;" oninput="handleSearch(this.value)" onkeydown="handleSearchKey(event)" />
+            <div style="flex: none;">
+              <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--pine); background: var(--pine-wash); padding: 4px 9px; border-radius: var(--radius-pill);">
+                <i data-lucide="sparkles" size="11"></i>
+                IA activa
+              </span>
+            </div>
+            <button onclick="clearSearch()" style="display: none; flex: none; border: none; background: transparent; cursor: pointer; color: var(--text-secondary);" id="search-clear-btn">
+              <i data-lucide="x" size="18"></i>
+            </button>
+          </div>
+
+          <!-- results popover -->
+          <div id="results-popover" style="display: none; position: absolute; top: calc(100% + 8px); left: 0; right: 0; z-index: 80; background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: 14px; box-shadow: var(--shadow-xl); overflow: hidden;">
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 11px 16px; border-bottom: 1px solid var(--border); background: var(--surface);">
+              <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-tertiary);" id="popover-title">Resultados</span>
+              <span style="font-size: 11.5px; color: var(--text-tertiary);">↑↓ moverse · ⏎ agregar · esc</span>
+            </div>
+            <div style="max-height: 312px; overflow-y: auto;" id="popover-results-container">
+              <!-- Dynamically populated rows -->
+            </div>
+          </div>
+        </div>
+
+        <!-- scanner pill -->
+        <button onclick="simulateScan()" style="flex: none; display: inline-flex; align-items: center; gap: 9px; height: 44px; padding: 0 16px; border: 1px solid var(--pine-soft); border-radius: 12px; background: var(--pine-wash); color: var(--pine); cursor: pointer; font-family: var(--font-sans); font-size: 13.5px; font-weight: 600;">
+          <span style="width: 8px; height: 8px; border-radius: 50%; background: var(--pine); animation: faroDotPulse 1.8s var(--ease-in-out) infinite;"></span>
+          <i data-lucide="barcode" size="18"></i>
+          Escáner listo
+        </button>
+      </div>
+
+      <!-- B2B client profile band (only in Mayoreo) -->
+      <div id="b2b-client-band" style="display: none; flex: none; align-items: center; gap: 18px; background: var(--surface-raised); border: 1px solid var(--cognac-soft); border-radius: 14px; padding: 14px 20px; box-shadow: inset 4px 0 0 var(--cognac), var(--shadow-sm);">
+        <div style="flex: none; width: 48px; height: 48px; border-radius: 12px; background: var(--cognac-wash); color: var(--cognac-deep); display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-serif); font-weight: 800; font-size: 18px; letter-spacing: -0.02em;">CS</div>
+        <div style="flex: 1; min-width: 0;">
+          <div style="display: flex; align-items: center; gap: 10px;">
+            <span style="font-size: 16.5px; font-weight: 600; color: var(--text-primary); letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" id="client-name">Constructora Saltillo</span>
+            <span style="flex: none; display: inline-flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--cognac-deep); background: var(--cognac-wash); padding: 3px 9px; border-radius: 999px;" id="client-tier">Tarifa mayoreo</span>
+          </div>
+          <div style="font-size: 12.5px; color: var(--text-secondary); margin-top: 3px; display: flex; align-items: center; gap: 14px;">
+            <span id="client-rfc">RFC</span>
+            <span style="color: var(--border-strong);">|</span>
+            <span id="client-contact">Contacto</span>
+          </div>
+        </div>
+        <div style="flex: none; width: 256px; border-left: 1px solid var(--border); padding-left: 20px;">
+          <div style="display: flex; align-items: baseline; justify-content: space-between;">
+            <span style="font-size: 10.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-tertiary);">Crédito disponible</span>
+            <span style="font-size: 11.5px; color: var(--text-tertiary);" id="client-credit-total">de $250,000</span>
+          </div>
+          <div style="font-size: 22px; font-weight: 700; font-family: var(--font-serif); color: var(--pine); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; margin: 2px 0 7px;" id="client-credit-available">$182,400.00</div>
+          <div style="height: 7px; border-radius: 999px; background: var(--border); overflow: hidden;">
+            <div style="height: 100%; width: 27%; background: var(--cognac); border-radius: 999px;" id="client-credit-bar"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cart card -->
+      <div style="flex: 1; min-height: 0; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow-sm); display: flex; flex-direction: column; overflow: hidden;">
+        <!-- table header -->
+        <div style="display: grid; grid-template-columns: 150px 1fr 158px 168px; align-items: center; padding: 16px 22px 12px; border-bottom: 1px solid var(--border);">
+          <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-tertiary);">Cant.</div>
+          <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-tertiary);">Producto</div>
+          <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-tertiary); text-align: right;" id="cart-unit-header">Precio unit.</div>
+          <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-tertiary); text-align: right;">Importe</div>
+        </div>
+        <!-- rows -->
+        <div id="faro-cart-scroll" style="flex: 1; min-height: 0; overflow-y: auto; position: relative;">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+      <!-- Bottom: mode toggle -->
+      <div style="flex: none; display: flex; align-items: center; justify-content: space-between; gap: 16px;">
+        <div style="display: inline-flex; align-items: center; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; padding: 5px;">
+          <button id="btn-mode-mostrador" onclick="setMode('mostrador')" style="display: inline-flex; align-items: center; gap: 9px; padding: 9px 20px; border: none; border-radius: 999px; cursor: pointer; font-family: var(--font-sans); font-size: 15px; font-weight: 600; letter-spacing: -0.01em; transition: background 160ms var(--ease-out), color 160ms var(--ease-out);">
+            <i data-lucide="store" size="17"></i>
+            Modo mostrador
+            <span style="font-size: 10px; font-weight: 700; letter-spacing: 0.08em; opacity: 0.65;">B2C</span>
+          </button>
+          <button id="btn-mode-mayoreo" onclick="setMode('mayoreo')" style="display: inline-flex; align-items: center; gap: 9px; padding: 9px 20px; border: none; border-radius: 999px; cursor: pointer; font-family: var(--font-sans); font-size: 15px; font-weight: 600; letter-spacing: -0.01em; transition: background 160ms var(--ease-out), color 160ms var(--ease-out);">
+            <i data-lucide="box" size="17"></i>
+            Modo mayoreo
+            <span style="font-size: 10px; font-weight: 700; letter-spacing: 0.08em; opacity: 0.65;">B2B</span>
+          </button>
+        </div>
+        <div style="font-size: 13px; color: var(--text-secondary);" id="cart-summary-counts">0 productos · 0 piezas</div>
+      </div>
+    </div>
+
+    <!-- ============ RIGHT ZONE — Action Zone (40%) ============ -->
+    <div style="flex: 1; height: 100%; display: flex; flex-direction: column; padding: 22px 26px 22px 22px; box-sizing: border-box; gap: 14px;">
+
+      <!-- Savings pill (B2B) -->
+      <div id="mayoreo-savings-pill" style="display: none; flex: none; align-items: center; gap: 9px; background: var(--pine-wash); color: var(--pine); border-radius: 10px; padding: 9px 14px; font-size: 13px; font-weight: 600;">
+        <i data-lucide="sparkles" size="16"></i>
+        Precios mayoreo aplicados · ahorras <span id="mayoreo-savings-val">$0.00</span> vs. menudeo
+      </div>
+
+      <!-- Summary block -->
+      <div style="flex: none;">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 4px 2px 12px;">
+          <span style="font-size: 14.5px; color: var(--text-secondary);">Subtotal</span>
+          <span style="font-size: 16px; color: var(--text-primary); font-variant-numeric: tabular-nums; letter-spacing: -0.01em;" id="summary-subtotal">$0.00</span>
+        </div>
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 2px 14px; border-bottom: 1px solid var(--border);">
+          <span style="font-size: 14.5px; color: var(--text-secondary);">IVA (16%)</span>
+          <span style="font-size: 16px; color: var(--text-primary); font-variant-numeric: tabular-nums; letter-spacing: -0.01em;" id="summary-iva">$0.00</span>
+        </div>
+        <div style="display: flex; align-items: flex-end; justify-content: space-between; padding: 14px 2px 0;">
+          <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-tertiary); padding-bottom: 12px;">Total</span>
+          <div style="display: flex; align-items: baseline; gap: 5px;">
+            <span style="font-family: var(--font-serif); font-weight: 700; font-size: 26px; color: var(--text-secondary); line-height: 1;">$</span>
+            <span style="font-family: var(--font-serif); font-weight: 800; font-size: 58px; line-height: 0.95; letter-spacing: -0.03em; color: var(--text-primary); font-variant-numeric: tabular-nums;" id="summary-total">0.00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recibido / Cambio strip -->
+      <div style="flex: none; display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 16px;">
+          <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-tertiary);">Recibido</div>
+          <div style="font-size: 21px; font-weight: 600; color: var(--text-primary); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; margin-top: 3px;" id="val-received">$0.00</div>
+        </div>
+        <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px 16px;">
+          <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-tertiary);">Cambio</div>
+          <div style="font-size: 21px; font-weight: 600; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; margin-top: 3px; color: var(--text-disabled);" id="val-change">$0.00</div>
+        </div>
+      </div>
+
+      <!-- Keypad -->
+      <div style="flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: 1fr; gap: 11px;">
+        <button class="keypad-btn" onclick="pressKey('7')">7</button>
+        <button class="keypad-btn" onclick="pressKey('8')">8</button>
+        <button class="keypad-btn" onclick="pressKey('9')">9</button>
+        
+        <button class="keypad-btn" onclick="pressKey('4')">4</button>
+        <button class="keypad-btn" onclick="pressKey('5')">5</button>
+        <button class="keypad-btn" onclick="pressKey('6')">6</button>
+        
+        <button class="keypad-btn" onclick="pressKey('1')">1</button>
+        <button class="keypad-btn" onclick="pressKey('2')">2</button>
+        <button class="keypad-btn" onclick="pressKey('3')">3</button>
+        
+        <button class="keypad-btn" onclick="pressKey('back')" style="background: var(--surface); color: var(--text-secondary); border-color: var(--border);"><i data-lucide="delete" size="20"></i></button>
+        <button class="keypad-btn" onclick="pressKey('0')">0</button>
+        <button class="keypad-btn" onclick="openCheckout()" style="background: var(--pine); color: var(--alabaster-cream); border-color: var(--pine);"><i data-lucide="arrow-right-circle" size="20"></i></button>
+      </div>
+
+      <!-- Cobrar CTA -->
+      <div style="flex: none;">
+        <button class="cobrar-cta" onclick="openCheckout()" id="cobrar-btn-large">
+          <i data-lucide="credit-card" size="26"></i>
+          <span>Cobrar $0.00</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ============ SPLIT-PAYMENT MODAL ============ -->
+    <div id="split-modal" style="display: none; position: absolute; inset: 0; z-index: 100; background: var(--overlay); align-items: center; justify-content: center;">
+      <div style="width: 660px; max-height: 92%; background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: 20px; box-shadow: var(--shadow-xl); display: flex; flex-direction: column; overflow: hidden; animation: faroPopIn 200ms var(--ease-out);">
+
+        <!-- header -->
+        <div style="display: flex; align-items: flex-start; justify-content: space-between; padding: 22px 26px 18px; border-bottom: 1px solid var(--border);">
+          <div>
+            <h2 style="margin: 0; font-family: var(--font-serif); font-weight: 800; font-size: 24px; letter-spacing: -0.02em; color: var(--text-primary);">Dividir pago</h2>
+            <p style="margin: 4px 0 0; font-size: 13.5px; color: var(--text-secondary);" id="split-modal-desc">Combina efectivo, tarjeta o crédito hasta cubrir el total.</p>
+          </div>
+          <button onclick="closeCheckout()" style="flex: none; width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--text-secondary); cursor: pointer; display: inline-flex; align-items: center; justify-content: center;" aria-label="Cerrar">
+            <i data-lucide="x" size="20"></i>
+          </button>
+        </div>
+
+        <!-- total + remaining -->
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 20px 26px 4px;">
+          <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 13px 16px;">
+            <div style="font-size: 10.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-tertiary);">Total a cobrar</div>
+            <div style="font-family: var(--font-serif); font-weight: 800; font-size: 28px; color: var(--text-primary); font-variant-numeric: tabular-nums; letter-spacing: -0.02em; margin-top: 2px;" id="split-total-val">$0.00</div>
+          </div>
+          <div style="border-radius: 12px; padding: 13px 16px; transition: all 160ms ease;" id="split-remaining-card">
+            <div style="font-size: 10.5px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase;" id="split-remaining-label">Restante por asignar</div>
+            <div style="font-family: var(--font-serif); font-weight: 800; font-size: 28px; font-variant-numeric: tabular-nums; letter-spacing: -0.02em; margin-top: 2px;" id="split-remaining-val">$0.00</div>
+          </div>
+        </div>
+
+        <!-- method tiles -->
+        <div style="padding: 14px 26px 6px;">
+          <div style="font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--text-tertiary); margin-bottom: 10px;">Agregar método — toma el restante</div>
+          <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;" id="method-tiles-grid">
+            <button class="btn-control" onclick="addPaymentMethod('efectivo')" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; height: 78px; border-radius: 12px; background: var(--surface);">
+              <i data-lucide="banknote" style="color: var(--pine);"></i>
+              <span style="font-size: 13px; font-weight: 600;">Efectivo</span>
+            </button>
+            <button class="btn-control" onclick="addPaymentMethod('tarjeta')" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; height: 78px; border-radius: 12px; background: var(--surface);">
+              <i data-lucide="credit-card" style="color: var(--cognac);"></i>
+              <span style="font-size: 13px; font-weight: 600;">Tarjeta</span>
+            </button>
+            <button class="btn-control" onclick="addPaymentMethod('transferencia')" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; height: 78px; border-radius: 12px; background: var(--surface);">
+              <i data-lucide="send" style="color: var(--macchiato);"></i>
+              <span style="font-size: 13px; font-weight: 600;">SPEI</span>
+            </button>
+            <button class="btn-control" id="method-tile-credit" onclick="addPaymentMethod('credito')" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 7px; height: 78px; border-radius: 12px; background: var(--surface);">
+              <i data-lucide="landmark" style="color: var(--cognac-deep);"></i>
+              <span style="font-size: 13px; font-weight: 600;">Crédito</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- payment lines -->
+        <div style="flex: 1; min-height: 0; overflow-y: auto; padding: 12px 26px 0;">
+          <div id="payment-lines-list" style="display: flex; flex-direction: column; gap: 10px;">
+            <!-- Rendered split payment line items -->
+          </div>
+          <div id="split-empty-state" style="text-align: center; padding: 18px 16px 22px; font-size: 13.5px; color: var(--text-secondary);">Toca un método arriba para empezar a repartir el cobro.</div>
+        </div>
+
+        <!-- footer -->
+        <div style="display: flex; align-items: center; gap: 12px; padding: 16px 26px 22px; border-top: 1px solid var(--border); margin-top: 4px;">
+          <button onclick="closeCheckout()" style="flex: none; height: 52px; padding: 0 22px; border-radius: 12px; border: 1px solid var(--border-strong); background: transparent; color: var(--text-primary); font-family: var(--font-sans); font-size: 16px; font-weight: 600; cursor: pointer;">Cancelar</button>
+          <button id="confirm-checkout-btn" onclick="submitCheckout()" style="flex: 1; height: 52px; border-radius: 12px; border: none; font-family: var(--font-sans); font-size: 17px; font-weight: 600; letter-spacing: -0.01em; display: inline-flex; align-items: center; justify-content: center; gap: 10px;">
+            <i data-lucide="check" size="20"></i>
+            <span id="confirm-checkout-label">Confirmar cobro</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Success Toast -->
+    <div id="success-toast" style="display: none; position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); background: var(--pine); color: var(--alabaster-cream); padding: 14px 24px; border-radius: 12px; box-shadow: var(--shadow-lg); align-items: center; gap: 12px; font-size: 15px; font-weight: 600; z-index: 110; animation: faroToastIn 240ms var(--ease-out);">
+      <i data-lucide="check" size="20"></i>
+      <span id="toast-message">Cobro registrado</span>
+    </div>
+
+  </div>
+
+  <script>
+    let receivedAmount = 0; // Keypad value in cents
+    let searchHighlightIdx = -1;
+    let searchMatches = [];
+    let splitPayments = []; // Array of { id, method, amount }
+    let paymentCounter = 0;
+    let nextScanIdx = 0;
+
+    function renderCart() {
+      const cart = Faro.getCart();
+      const isMay = cart.mode === 'mayoreo';
+      const catalog = Faro.getCatalog();
+      const cartScroll = document.getElementById('faro-cart-scroll');
+
+      cartScroll.innerHTML = '';
+      
+      let subtotal = 0;
+      let totalPieces = 0;
+      let totalSavings = 0;
+
+      cart.items.forEach(c => {
+        const p = catalog.find(x => x.id === c.id);
+        if (!p) return;
+
+        const price = isMay ? p.mayoreo : p.retail;
+        const linePrice = price * c.qty;
+        subtotal += linePrice;
+        totalPieces += c.qty;
+
+        if (isMay && p.mayoreo < p.retail) {
+          totalSavings += (p.retail - p.mayoreo) * c.qty;
+        }
+
+        const row = document.createElement('div');
+        row.style.cssText = `display: grid; grid-template-columns: 150px 1fr 158px 168px; align-items: center; padding: 14px 22px; border-bottom: 1px solid var(--border); cursor: pointer; transition: background 240ms var(--ease-out);`;
+        
+        row.innerHTML = `
+          <!-- qty stepper -->
+          <div style="display: flex; align-items: center; gap: 8px;">
+            <button onclick="changeQty(${p.id}, -1)" style="width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--border-strong); background: var(--surface-raised); color: var(--text-primary); font-size: 20px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;">−</button>
+            <span style="min-width: 26px; text-align: center; font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums;">${c.qty}</span>
+            <button onclick="changeQty(${p.id}, 1)" style="width: 34px; height: 34px; border-radius: 9px; border: 1px solid var(--border-strong); background: var(--surface-raised); color: var(--text-primary); font-size: 20px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;">+</button>
+          </div>
+          <div style="min-width: 0; padding-right: 12px;">
+            <div style="font-size: 16px; font-weight: 600; color: var(--text-primary); letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${p.name}</div>
+            <div style="font-size: 12.5px; color: var(--text-secondary); margin-top: 2px;">${p.sub}</div>
+          </div>
+          <div style="text-align: right;">
+            ${isMay && p.mayoreo < p.retail ? `<div style="font-size: 12px; color: var(--text-tertiary); text-decoration: line-through; font-variant-numeric: tabular-nums;">${Faro.fmt(p.retail)}</div>` : ''}
+            <div style="font-size: 16px; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; font-weight: ${isMay ? 600 : 400}; color: ${isMay ? 'var(--pine)' : 'var(--text-secondary)'};">
+              ${Faro.fmt(price)}
+            </div>
+          </div>
+          <div style="text-align: right; font-size: 17px; font-weight: 600; color: var(--text-primary); font-variant-numeric: tabular-nums; letter-spacing: -0.01em;">
+            ${Faro.fmt(linePrice)}
+          </div>
+        `;
+        cartScroll.appendChild(row);
+      });
+
+      // Update calculations
+      const iva = subtotal * 0.16;
+      const total = subtotal + iva;
+
+      document.getElementById('summary-subtotal').textContent = Faro.fmt(subtotal);
+      document.getElementById('summary-iva').textContent = Faro.fmt(iva);
+      document.getElementById('summary-total').textContent = total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      document.getElementById('cobrar-btn-large').querySelector('span').textContent = `Cobrar ${Faro.fmt(total)}`;
+      document.getElementById('cart-summary-counts').textContent = `${cart.items.length} productos · ${totalPieces} piezas`;
+
+      // Wholesale savings pill
+      const savingsPill = document.getElementById('mayoreo-savings-pill');
+      if (isMay && totalSavings > 0) {
+        savingsPill.style.display = 'flex';
+        document.getElementById('mayoreo-savings-val').textContent = Faro.fmt(totalSavings);
+      } else {
+        savingsPill.style.display = 'none';
+      }
+
+      // Update received/change
+      updateRecChange(total);
+      lucide.createIcons();
+    }
+
+    function changeQty(id, delta) {
+      const cart = Faro.getCart();
+      const ex = cart.items.find(i => i.id === id);
+      if (ex) {
+        Faro.updateCartQty(id, ex.qty + delta);
+      }
+    }
+
+    function updateRecChange(totalVal) {
+      const received = receivedAmount / 100;
+      document.getElementById('val-received').textContent = Faro.fmt(received);
+      
+      const changeVal = document.getElementById('val-change');
+      if (receivedAmount === 0) {
+        changeVal.textContent = Faro.fmt(0);
+        changeVal.style.color = 'var(--text-disabled)';
+      } else {
+        const change = received - totalVal;
+        changeVal.textContent = Faro.fmt(Math.max(0, change));
+        if (change >= 0) {
+          changeVal.style.color = 'var(--pine)';
+        } else {
+          changeVal.style.color = 'var(--negative)';
+        }
+      }
+    }
+
+    function pressKey(val) {
+      if (val === 'back') {
+        receivedAmount = Math.floor(receivedAmount / 10);
+      } else {
+        receivedAmount = Math.min(receivedAmount * 10 + parseInt(val), 99999999);
+      }
+      
+      const cart = Faro.getCart();
+      const catalog = Faro.getCatalog();
+      const isMay = cart.mode === 'mayoreo';
+      let subtotal = 0;
+      cart.items.forEach(c => {
+        const p = catalog.find(x => x.id === c.id);
+        if (p) subtotal += (isMay ? p.mayoreo : p.retail) * c.qty;
+      });
+      updateRecChange(subtotal * 1.16);
+    }
+
+    // Set B2C vs B2B modes
+    function setMode(mode) {
+      Faro.setCartMode(mode);
+      
+      const b2cBtn = document.getElementById('btn-mode-mostrador');
+      const b2bBtn = document.getElementById('btn-mode-mayoreo');
+      const b2bBand = document.getElementById('b2b-client-band');
+      const creditTile = document.getElementById('method-tile-credit');
+      const cartHeader = document.getElementById('cart-unit-header');
+
+      if (mode === 'mostrador') {
+        b2cBtn.style.background = 'var(--cognac)';
+        b2cBtn.style.color = 'var(--text-on-brand)';
+        b2bBtn.style.background = 'transparent';
+        b2bBtn.style.color = 'var(--text-secondary)';
+        b2bBand.style.display = 'none';
+        creditTile.style.display = 'none';
+        cartHeader.textContent = 'Precio unit.';
+      } else {
+        b2cBtn.style.background = 'transparent';
+        b2cBtn.style.color = 'var(--text-secondary)';
+        b2bBtn.style.background = 'var(--cognac)';
+        b2bBtn.style.color = 'var(--text-on-brand)';
+        b2bBand.style.display = 'flex';
+        creditTile.style.display = 'flex';
+        cartHeader.textContent = 'Precio mayoreo';
+
+        // Load B2B client details
+        const cli = Faro.getClient();
+        document.getElementById('client-name').textContent = cli.name;
+        document.getElementById('client-tier').textContent = cli.tier;
+        document.getElementById('client-rfc').textContent = 'RFC ' + cli.rfc;
+        document.getElementById('client-contact').textContent = cli.contact;
+        document.getElementById('client-credit-total').textContent = 'de ' + Faro.fmt(cli.creditLine);
+        
+        const avail = cli.creditLine - cli.creditUsed;
+        document.getElementById('client-credit-available').textContent = Faro.fmt(avail);
+        const usedPct = Math.round((cli.creditUsed / cli.creditLine) * 100);
+        document.getElementById('client-credit-bar').style.width = usedPct + '%';
+      }
+
+      renderCart();
+    }
+
+    // --- Search Autocomplete ---
+    function handleSearch(val) {
+      const clearBtn = document.getElementById('search-clear-btn');
+      const popover = document.getElementById('results-popover');
+      const container = document.getElementById('popover-results-container');
+      const border = document.getElementById('search-input-border');
+
+      if (!val.trim()) {
+        clearBtn.style.display = 'none';
+        popover.style.display = 'none';
+        border.style.borderColor = 'var(--border-strong)';
+        return;
+      }
+
+      clearBtn.style.display = 'inline-flex';
+      popover.style.display = 'block';
+      border.style.borderColor = 'var(--cognac)';
+
+      const catalog = Faro.getCatalog();
+      const cart = Faro.getCart();
+      const isMay = cart.mode === 'mayoreo';
+
+      searchMatches = catalog.filter(p => p.name.toLowerCase().includes(val.toLowerCase()) || p.sku.toLowerCase().includes(val.toLowerCase())).slice(0, 6);
+      
+      container.innerHTML = '';
+      document.getElementById('popover-title').textContent = `Resultados · ${searchMatches.length}`;
+
+      if (searchMatches.length === 0) {
+        container.innerHTML = `<div style="padding: 22px 16px; text-align: center; font-size: 14px; color: var(--text-secondary);">Sin resultados para "${val}"</div>`;
+        return;
+      }
+
+      searchMatches.forEach((p, idx) => {
+        const row = document.createElement('div');
+        row.style.cssText = `display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 14px; padding: 12px 16px; cursor: pointer; border-bottom: 1px solid var(--border);`;
+        if (idx === searchHighlightIdx) {
+          row.style.background = 'var(--cognac-wash)';
+        }
+
+        const price = isMay ? p.mayoreo : p.retail;
+        const lowStock = p.stock <= 12;
+        const inCart = cart.items.find(i => i.id === p.id);
+
+        row.innerHTML = `
+          <div style="min-width: 0;">
+            <div style="display: flex; align-items: center; gap: 8px;">
+              <span style="font-size: 15.5px; font-weight: 600; color: var(--text-primary); letter-spacing: -0.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${p.name}</span>
+              ${idx === 0 ? `<span style="flex: none; display: inline-flex; align-items: center; gap: 4px; font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--pine); background: var(--pine-wash); padding: 2px 7px; border-radius: 999px;"><i data-lucide="sparkles" size="10"></i> Faro IA</span>` : ''}
+            </div>
+            <div style="font-size: 12.5px; color: var(--text-secondary); margin-top: 2px;">${p.sku} · ${p.sub} · <span style="color: ${lowStock ? 'var(--warning)' : 'var(--text-tertiary)'};">${p.stock} en stock</span></div>
+          </div>
+          <div style="text-align: right;">
+            <div style="font-size: 16px; font-weight: 600; color: var(--text-primary); font-variant-numeric: tabular-nums; letter-spacing: -0.01em;">${Faro.fmt(price)}</div>
+            <div style="font-size: 11px; color: var(--text-tertiary);">${inCart ? 'en ticket · +1' : 'agregar'}</div>
+          </div>
+        `;
+
+        row.addEventListener('click', () => {
+          Faro.addToCart(p.id, 1);
+          clearSearch();
+        });
+
+        container.appendChild(row);
+      });
+
+      lucide.createIcons();
+    }
+
+    function handleSearchKey(e) {
+      const popover = document.getElementById('results-popover');
+      if (popover.style.display === 'none') return;
+
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        searchHighlightIdx = Math.min(searchHighlightIdx + 1, searchMatches.length - 1);
+        handleSearch(document.getElementById('cashier-search').value);
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        searchHighlightIdx = Math.max(0, searchHighlightIdx - 1);
+        handleSearch(document.getElementById('cashier-search').value);
+      } else if (e.key === 'Enter') {
+        e.preventDefault();
+        if (searchHighlightIdx >= 0 && searchHighlightIdx < searchMatches.length) {
+          Faro.addToCart(searchMatches[searchHighlightIdx].id, 1);
+          clearSearch();
+        }
+      } else if (e.key === 'Escape') {
+        clearSearch();
+      }
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('cashier-search');
+      input.value = '';
+      document.getElementById('search-clear-btn').style.display = 'none';
+      document.getElementById('results-popover').style.display = 'none';
+      document.getElementById('search-input-border').style.borderColor = 'var(--border-strong)';
+      searchHighlightIdx = -1;
+    }
+
+    function simulateScan() {
+      const catalog = Faro.getCatalog();
+      const item = catalog[nextScanIdx % catalog.length];
+      nextScanIdx++;
+      Faro.addToCart(item.id, 1);
+
+      // Simple flash effect in UI list
+      setTimeout(() => {
+        const sc = document.getElementById('faro-cart-scroll');
+        if (sc) sc.scrollTop = sc.scrollHeight;
+      }, 50);
+    }
+
+    // --- Split Checkout Modal ---
+    function openCheckout() {
+      const cart = Faro.getCart();
+      if (!cart.items.length) return;
+
+      const catalog = Faro.getCatalog();
+      const isMay = cart.mode === 'mayoreo';
+      let subtotal = 0;
+      cart.items.forEach(c => {
+        const p = catalog.find(x => x.id === c.id);
+        if (p) subtotal += (isMay ? p.mayoreo : p.retail) * c.qty;
+      });
+
+      const total = subtotal * 1.16;
+      document.getElementById('split-total-val').textContent = Faro.fmt(total);
+      
+      // Seed initial payment line if keypad cash was keyed in
+      splitPayments = [];
+      const recCash = receivedAmount / 100;
+      if (recCash > 0) {
+        splitPayments.push({
+          id: paymentCounter++,
+          method: 'efectivo',
+          amount: parseFloat(recCash.toFixed(2))
+        });
+      }
+
+      document.getElementById('split-modal-desc').textContent = isMay 
+        ? 'Combina efectivo, tarjeta, SPEI o crédito Faro hasta cubrir el total.'
+        : 'Combina efectivo, tarjeta o SPEI hasta cubrir el total.';
+
+      document.getElementById('split-modal').style.display = 'flex';
+      renderSplitPayments(total);
+    }
+
+    function closeCheckout() {
+      document.getElementById('split-modal').style.display = 'none';
+    }
+
+    function addPaymentMethod(method) {
+      const cart = Faro.getCart();
+      const catalog = Faro.getCatalog();
+      const isMay = cart.mode === 'mayoreo';
+      let subtotal = 0;
+      cart.items.forEach(c => {
+        const p = catalog.find(x => x.id === c.id);
+        if (p) subtotal += (isMay ? p.mayoreo : p.retail) * c.qty;
+      });
+
+      const total = subtotal * 1.16;
+      const currentPaid = splitPayments.reduce((s, p) => s + p.amount, 0);
+      const remaining = Math.max(0, total - currentPaid);
+
+      splitPayments.push({
+        id: paymentCounter++,
+        method,
+        amount: parseFloat(remaining.toFixed(2))
+      });
+
+      renderSplitPayments(total);
+    }
+
+    function removeSplitPayment(id) {
+      splitPayments = splitPayments.filter(p => p.id !== id);
+      
+      const cart = Faro.getCart();
+      const catalog = Faro.getCatalog();
+      const isMay = cart.mode === 'mayoreo';
+      let subtotal = 0;
+      cart.items.forEach(c => {
+        const p = catalog.find(x => x.id === c.id);
+        if (p) subtotal += (isMay ? p.mayoreo : p.retail) * c.qty;
+      });
+      renderSplitPayments(subtotal * 1.16);
+    }
+
+    function handleSplitAmountChange(id, val) {
+      const clean = parseFloat(val.replace(/[^0-9.]/g, '')) || 0;
+      const payment = splitPayments.find(p => p.id === id);
+      if (payment) {
+        payment.amount = clean;
+      }
+      
+      const cart = Faro.getCart();
+      const catalog = Faro.getCatalog();
+      const isMay = cart.mode === 'mayoreo';
+      let subtotal = 0;
+      cart.items.forEach(c => {
+        const p = catalog.find(x => x.id === c.id);
+        if (p) subtotal += (isMay ? p.mayoreo : p.retail) * c.qty;
+      });
+      renderSplitPayments(subtotal * 1.16);
+    }
+
+    function renderSplitPayments(total) {
+      const list = document.getElementById('payment-lines-list');
+      const emptyState = document.getElementById('split-empty-state');
+      
+      list.innerHTML = '';
+
+      if (splitPayments.length === 0) {
+        emptyState.style.display = 'block';
+      } else {
+        emptyState.style.display = 'none';
+        
+        splitPayments.forEach(p => {
+          const row = document.createElement('div');
+          row.style.cssText = `display: flex; align-items: center; gap: 14px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px;`;
+          
+          let methodLabel = 'Efectivo';
+          let methodIcon = 'banknote';
+          let methodColor = 'var(--pine)';
+          if (p.method === 'tarjeta') {
+            methodLabel = 'Tarjeta';
+            methodIcon = 'credit-card';
+            methodColor = 'var(--cognac)';
+          } else if (p.method === 'transferencia') {
+            methodLabel = 'SPEI / Depósito';
+            methodIcon = 'send';
+            methodColor = 'var(--macchiato)';
+          } else if (p.method === 'credito') {
+            methodLabel = 'Crédito Faro';
+            methodIcon = 'landmark';
+            methodColor = 'var(--cognac-deep)';
+          }
+
+          row.innerHTML = `
+            <i data-lucide="${methodIcon}" style="color: ${methodColor};"></i>
+            <div style="flex: 1; min-width: 0;">
+              <div style="font-size: 14.5px; font-weight: 600; color: var(--text-primary);">${methodLabel}</div>
+              <div style="font-size: 11.5px; color: var(--text-tertiary);">${p.method === 'credito' ? 'A cuenta crédito' : 'Pago inmediato'}</div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 8px; background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: 10px; padding: 0 12px; height: 46px;">
+              <span style="font-size: 16px; color: var(--text-secondary); font-weight: 600;">$</span>
+              <input type="text" inputmode="decimal" value="${p.amount.toFixed(2)}" oninput="handleSplitAmountChange(${p.id}, this.value)" style="width: 110px; border: none; outline: none; background: transparent; text-align: right; font-family: var(--font-sans); font-size: 18px; font-weight: 600; color: var(--text-primary); font-variant-numeric: tabular-nums;" />
+            </div>
+            <button onclick="removeSplitPayment(${p.id})" style="flex: none; width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--border); background: transparent; color: var(--text-tertiary); cursor: pointer; display: inline-flex; align-items: center; justify-content: center;" aria-label="Quitar">
+              <i data-lucide="trash" size="17"></i>
+            </button>
+          `;
+          list.appendChild(row);
+        });
+      }
+
+      // Calculations remaining
+      const currentPaid = splitPayments.reduce((s, p) => s + p.amount, 0);
+      const remaining = total - currentPaid;
+      
+      const remainingCard = document.getElementById('split-remaining-card');
+      const remainingLabel = document.getElementById('split-remaining-label');
+      const remainingVal = document.getElementById('split-remaining-val');
+      
+      const confirmBtn = document.getElementById('confirm-checkout-btn');
+      const confirmLabel = document.getElementById('confirm-checkout-label');
+
+      const isCovered = remaining <= 0.005;
+      const isOverpay = remaining < -0.005;
+
+      if (isOverpay) {
+        remainingLabel.textContent = 'Cambio a devolver';
+        remainingVal.textContent = Faro.fmt(-remaining);
+        remainingCard.style.cssText = 'background: var(--pine-wash); border: 1px solid var(--pine-soft); color: var(--pine);';
+      } else {
+        remainingLabel.textContent = 'Restante por asignar';
+        remainingVal.textContent = Faro.fmt(Math.max(0, remaining));
+        if (isCovered) {
+          remainingCard.style.cssText = 'background: var(--pine-wash); border: 1px solid var(--pine-soft); color: var(--pine);';
+        } else {
+          remainingCard.style.cssText = 'background: var(--cognac-wash); border: 1px solid var(--cognac-soft); color: var(--cognac-deep);';
+        }
+      }
+
+      if (isCovered) {
+        confirmBtn.style.background = 'var(--cognac)';
+        confirmBtn.style.color = 'var(--text-on-brand)';
+        confirmBtn.style.cursor = 'pointer';
+        confirmBtn.style.opacity = '1';
+        confirmLabel.textContent = 'Confirmar cobro';
+      } else {
+        confirmBtn.style.background = 'var(--text-disabled)';
+        confirmBtn.style.color = 'var(--text-secondary)';
+        confirmBtn.style.cursor = 'not-allowed';
+        confirmBtn.style.opacity = '0.6';
+        confirmLabel.textContent = 'Falta por cubrir';
+      }
+
+      lucide.createIcons();
+    }
+
+    function submitCheckout() {
+      const cart = Faro.getCart();
+      const catalog = Faro.getCatalog();
+      const isMay = cart.mode === 'mayoreo';
+      let subtotal = 0;
+      cart.items.forEach(c => {
+        const p = catalog.find(x => x.id === c.id);
+        if (p) subtotal += (isMay ? p.mayoreo : p.retail) * c.qty;
+      });
+
+      const total = subtotal * 1.16;
+      const currentPaid = splitPayments.reduce((s, p) => s + p.amount, 0);
+      if (currentPaid < total - 0.005) return; // Not covered
+
+      // Do checkout operation
+      const ticketNum = Faro.checkout(splitPayments);
+      
+      closeCheckout();
+      receivedAmount = 0;
+
+      // Toast Success Notice
+      const toast = document.getElementById('success-toast');
+      const toastMsg = document.getElementById('toast-message');
+      
+      const parts = splitPayments.map(p => `${p.method === 'efectivo' ? 'efectivo' : (p.method === 'tarjeta' ? 'tarjeta' : (p.method === 'transferencia' ? 'SPEI' : 'crédito'))} ${Faro.fmt(p.amount)}`);
+      toastMsg.textContent = `Ticket #${ticketNum} registrado · ${parts.join(' + ')}`;
+      toast.style.display = 'flex';
+
+      setTimeout(() => {
+        toast.style.display = 'none';
+      }, 3500);
+    }
+
+    // --- SETUP SYNC TRIGGERS ---
+    Faro.on('cart-updated', renderCart);
+    Faro.on('catalog-updated', renderCart);
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Auto-restore previous mode
+      const cart = Faro.getCart();
+      setMode(cart.mode);
+    });
+  </script>
+</body>
+</html>

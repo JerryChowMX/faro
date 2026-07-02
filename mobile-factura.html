@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Faro Móvil · Auto-Factura</title>
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/fonts.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/colors.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/typography.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/spacing.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/base.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/styles.css">
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="app.js"></script>
+  <style>
+    html, body {
+      margin: 0;
+      background: var(--bg);
+      font-family: var(--font-sans);
+      color: var(--text-primary);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .mobile-header {
+      height: 60px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-raised);
+      flex-shrink: 0;
+    }
+
+    .mobile-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      padding-bottom: 90px;
+    }
+
+    .mobile-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 68px;
+      background: var(--surface-raised);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      z-index: 100;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .nav-item.active {
+      color: var(--cognac);
+    }
+
+    /* Scanner View Finder */
+    .viewfinder {
+      width: 100%;
+      height: 240px;
+      background: #111;
+      border-radius: 18px;
+      position: relative;
+      overflow: hidden;
+      margin-bottom: 20px;
+      border: 2px solid var(--border-strong);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .scanner-line {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 3px;
+      background: var(--cognac);
+      opacity: 0.8;
+      box-shadow: 0 0 12px var(--cognac);
+      animation: scanEffect 2s linear infinite;
+    }
+
+    @keyframes scanEffect {
+      0% { top: 0; }
+      50% { top: 100%; }
+      100% { top: 0; }
+    }
+
+    .btn-submit {
+      height: 48px;
+      border-radius: 10px;
+      background: var(--cognac);
+      color: var(--text-on-brand);
+      border: none;
+      font-size: 14.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .form-group-mob {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 14px;
+    }
+    .form-group-mob label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+    .form-group-mob input, .form-group-mob select {
+      height: 38px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      padding: 0 10px;
+      font-size: 13.5px;
+      background: var(--surface-raised);
+      color: var(--text-primary);
+      outline: none;
+    }
+    
+    /* Timbrando Spinner */
+    .spinner {
+      width: 48px;
+      height: 48px;
+      border: 4px solid var(--border);
+      border-top-color: var(--cognac);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-bottom: 18px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="mobile-header">
+    <span style="font-family: var(--font-serif); font-weight: 800; font-size: 20px;">Auto-Facturación</span>
+  </header>
+
+  <!-- CONTENT -->
+  <main class="mobile-content">
+    
+    <!-- 1. SCAN VIEW STATE -->
+    <div id="state-scan" style="display: block;">
+      <div class="viewfinder">
+        <div class="scanner-line"></div>
+        <div style="text-align: center; color: #fff; z-index: 10;">
+          <i data-lucide="qr-code" size="48" style="color: #fff; margin-bottom: 10px;"></i>
+          <p style="margin: 0; font-size: 13px; font-weight: 600; color: #aaa;">Apunta al código QR del cliente</p>
+        </div>
+      </div>
+      
+      <button onclick="simulateScanTicket()" class="btn-submit" style="background: var(--pine);">
+        <i data-lucide="sparkles"></i>
+        <span>Escanear último ticket</span>
+      </button>
+      
+      <div style="margin-top: 24px; text-align: center; color: var(--text-tertiary); font-size: 13px;">
+        O abre `customer-display.html` y haz clic en el código QR para simular el escaneo automático.
+      </div>
+    </div>
+
+    <!-- 2. BILLING FORM STATE -->
+    <div id="state-form" style="display: none;">
+      <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 18px;">
+        <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;">
+          <span style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--text-tertiary);" id="ticket-header">Ticket #8242</span>
+          <span style="font-size: 12px; color: var(--text-tertiary);" id="ticket-time">13:10</span>
+        </div>
+        <div style="display: flex; align-items: baseline; justify-content: space-between;">
+          <span style="font-size: 13.5px; color: var(--text-secondary);">Monto total cobrado</span>
+          <span style="font-family: var(--font-serif); font-weight: 800; font-size: 24px; color: var(--text-primary);" id="ticket-total">$0.00</span>
+        </div>
+      </div>
+
+      <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 18px;">
+        <h3 style="margin: 0 0 14px; font-family: var(--font-serif); font-size: 16px; font-weight: 800;">Datos fiscales del cliente</h3>
+        
+        <div class="form-group-mob">
+          <label>RFC</label>
+          <input type="text" id="cust-rfc" value="" placeholder="XAXX010101000" />
+        </div>
+
+        <div class="form-group-mob">
+          <label>Nombre / Razón Social</label>
+          <input type="text" id="cust-name" value="" placeholder="Público General" />
+        </div>
+
+        <div class="form-group-mob">
+          <label>Uso de CFDI</label>
+          <select id="cust-use">
+            <option value="G03">G03 - Gastos en general</option>
+            <option value="S01">S01 - Sin efectos fiscales</option>
+            <option value="I08">I08 - Devoluciones, descuentos o bonificaciones</option>
+          </select>
+        </div>
+
+        <div class="form-group-mob">
+          <label>Email para envío</label>
+          <input type="email" id="cust-email" value="" placeholder="cliente@correo.com" />
+        </div>
+      </div>
+
+      <button onclick="submitTimbrado()" class="btn-submit">
+        <i data-lucide="shield-check"></i>
+        <span>Generar Factura CFDI</span>
+      </button>
+    </div>
+
+    <!-- 3. LOADING TIMBRADO STATE -->
+    <div id="state-loading" style="display: none; height: 380px; align-items: center; justify-content: center; flex-direction: column; text-align: center;">
+      <div class="spinner"></div>
+      <h3 style="margin: 0 0 6px; font-family: var(--font-serif); font-size: 19px; font-weight: 800;">Timbrando con el SAT...</h3>
+      <p style="margin: 0; font-size: 13px; color: var(--text-secondary); max-width: 220px;">Firmando documento digital y validando con el PAC...</p>
+    </div>
+
+    <!-- 4. SUCCESS CFDI STATE -->
+    <div id="state-success" style="display: none; text-align: center; padding: 20px 10px 40px;">
+      <span style="width: 64px; height: 64px; border-radius: 50%; background: var(--pine-wash); color: var(--pine); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 18px;">
+        <i data-lucide="check" size="32"></i>
+      </span>
+      
+      <h2 style="margin: 0 0 8px; font-family: var(--font-serif); font-size: 24px; font-weight: 800;">Factura Generada</h2>
+      <p style="margin: 0 0 24px; font-size: 13.5px; color: var(--text-secondary); line-height: 1.4;">
+        El CFDI 4.0 ha sido timbrado con éxito y enviado por correo electrónico.
+      </p>
+
+      <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 14px; text-align: left; margin-bottom: 28px;">
+        <div style="font-size: 9px; font-weight: 600; text-transform: uppercase; color: var(--text-tertiary); letter-spacing: 0.05em; margin-bottom: 4px;">Folio Fiscal (UUID)</div>
+        <div style="font-size: 11.5px; font-family: monospace; word-break: break-all; font-weight: 600;" id="success-uuid">4A8B9C23-D6F7-4E28-BA1C-592F0DEE3241</div>
+      </div>
+
+      <div style="display: flex; flex-direction: column; gap: 10px;">
+        <button onclick="downloadFile('xml')" class="btn-submit" style="background: var(--surface); color: var(--text-primary); border: 1px solid var(--border-strong);">
+          <i data-lucide="file-code" style="color: var(--cognac);"></i>
+          <span>Descargar XML</span>
+        </button>
+        <button onclick="downloadFile('pdf')" class="btn-submit" style="background: var(--surface); color: var(--text-primary); border: 1px solid var(--border-strong);">
+          <i data-lucide="file-text" style="color: var(--pine);"></i>
+          <span>Descargar PDF</span>
+        </button>
+        <button onclick="resetScanner()" class="btn-submit" style="margin-top: 14px; background: transparent; color: var(--text-secondary);">
+          <span>Escanear otro ticket</span>
+        </button>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- MOBILE NAVIGATION -->
+  <nav class="mobile-nav">
+    <a href="mobile-command-center.html" class="nav-item">
+      <i data-lucide="home" size="20"></i>
+      <span>Inicio</span>
+    </a>
+    <a href="mobile-inventario.html" class="nav-item">
+      <i data-lucide="package" size="20"></i>
+      <span>Stock</span>
+    </a>
+    <a href="mobile-reportes.html" class="nav-item">
+      <i data-lucide="bar-chart-2" size="20"></i>
+      <span>Insights</span>
+    </a>
+    <a href="mobile-cuenta.html" class="nav-item">
+      <i data-lucide="settings" size="20"></i>
+      <span>Ajustes</span>
+    </a>
+    <a href="mobile-factura.html" class="nav-item active">
+      <i data-lucide="receipt" size="20"></i>
+      <span>SAT QR</span>
+    </a>
+  </nav>
+
+  <script>
+    let activeTicketData = null;
+
+    function initFactura() {
+      // Check for ticket parameter in URL
+      const params = new URLSearchParams(window.location.search);
+      const ticketId = params.get('ticket');
+      
+      if (ticketId) {
+        loadTicket(ticketId);
+      }
+    }
+
+    function simulateScanTicket() {
+      const txs = Faro.getTransactions();
+      if (txs.length === 0) {
+        alert('No hay transacciones registradas aún. Genera una en la Terminal de cobro.');
+        return;
+      }
+      loadTicket(txs[0].ticket);
+    }
+
+    function loadTicket(ticketId) {
+      const tx = Faro.getTransactions().find(t => t.ticket === ticketId);
+      if (!tx) {
+        alert(`No se encontró el ticket #${ticketId}`);
+        return;
+      }
+
+      activeTicketData = tx;
+      
+      // Update UI fields
+      document.getElementById('ticket-header').textContent = `Ticket #${tx.ticket}`;
+      document.getElementById('ticket-time').textContent = tx.time;
+      document.getElementById('ticket-total').textContent = Faro.fmt(tx.total);
+
+      // Pre-fill fields if B2B billing
+      const client = Faro.getClient();
+      if (tx.method.includes('credito') || tx.total > 2000) {
+        document.getElementById('cust-rfc').value = client.rfc;
+        document.getElementById('cust-name').value = client.name;
+        document.getElementById('cust-email').value = 'administracion@constructora.com';
+      } else {
+        document.getElementById('cust-rfc').value = 'XAXX010101000';
+        document.getElementById('cust-name').value = 'Público General';
+        document.getElementById('cust-email').value = 'cliente@correo.com';
+      }
+
+      // Transition view
+      document.getElementById('state-scan').style.display = 'none';
+      document.getElementById('state-form').style.display = 'block';
+      lucide.createIcons();
+    }
+
+    function submitTimbrado() {
+      document.getElementById('state-form').style.display = 'none';
+      document.getElementById('state-loading').style.display = 'flex';
+      
+      // Generate simulated UUID
+      const uuid = 'F81D4F9E-' + Math.random().toString(16).substr(2, 4).toUpperCase() + '-4E28-BA1C-' + Math.random().toString(16).substr(2, 12).toUpperCase();
+      document.getElementById('success-uuid').textContent = uuid;
+
+      setTimeout(() => {
+        document.getElementById('state-loading').style.display = 'none';
+        document.getElementById('state-success').style.display = 'block';
+        lucide.createIcons();
+      }, 1200);
+    }
+
+    function downloadFile(ext) {
+      const name = document.getElementById('cust-name').value;
+      const rfc = document.getElementById('cust-rfc').value;
+      const total = activeTicketData.total;
+      const ticket = activeTicketData.ticket;
+      
+      let content = '';
+      if (ext === 'xml') {
+        content = `<?xml version="1.0" encoding="UTF-8"?>\n<cfdi:Comprobante Version="4.0" Serie="A" Folio="${ticket}" Total="${total}" SubTotal="${total/1.16}" Moneda="MXN" MetodoPago="PUE">\n  <cfdi:Emisor Rfc="FJS1502203A2" Nombre="Ferreteria San Jose de Saltillo" RegimenFiscal="601"/>\n  <cfdi:Receptor Rfc="${rfc}" Nombre="${name}" UsoCFDI="G03"/>\n</cfdi:Comprobante>`;
+      } else {
+        content = `FARO INVOICING REPORT\n=====================\n\nFolio Fiscal UUID: ${document.getElementById('success-uuid').textContent}\nTicket ID: #${ticket}\nEmisor RFC: FJS1502203A2 (Ferretería San José)\nReceptor RFC: ${rfc} (${name})\n\nTotal Facturado: ${Faro.fmt(total)} (IVA Incluido)\nEstatus: SAT Timbrado con éxito.`;
+      }
+
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `factura_${ticket}.${ext}`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+    }
+
+    function resetScanner() {
+      // Clear URL params
+      window.history.pushState({}, document.title, window.location.pathname);
+      
+      document.getElementById('state-success').style.display = 'none';
+      document.getElementById('state-scan').style.display = 'block';
+      activeTicketData = null;
+      lucide.createIcons();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      initFactura();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

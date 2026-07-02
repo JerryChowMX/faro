@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Faro Móvil · Insights</title>
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/fonts.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/colors.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/typography.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/spacing.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/base.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/styles.css">
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="app.js"></script>
+  <style>
+    html, body {
+      margin: 0;
+      background: var(--bg);
+      font-family: var(--font-sans);
+      color: var(--text-primary);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .mobile-header {
+      height: 60px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-raised);
+      flex-shrink: 0;
+    }
+
+    .mobile-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      padding-bottom: 140px; /* space for keyboard/nav */
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .mobile-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 68px;
+      background: var(--surface-raised);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      z-index: 100;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .nav-item.active {
+      color: var(--cognac);
+    }
+
+    .chat-bubble {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      font-size: 13.5px;
+      line-height: 1.45;
+      max-width: 90%;
+    }
+    .chat-bubble.user {
+      align-self: flex-end;
+      background: var(--cognac);
+      color: var(--text-on-brand);
+      border-top-right-radius: 3px;
+    }
+    .chat-bubble.ai {
+      align-self: flex-start;
+      background: var(--surface-raised);
+      border-top-left-radius: 3px;
+    }
+
+    .shortcut-pill {
+      height: 30px;
+      padding: 0 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      border-radius: var(--radius-pill);
+      font-size: 11px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .chart-container-mobile {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 8px;
+      width: 100%;
+      height: 160px;
+      box-sizing: border-box;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="mobile-header">
+    <span style="font-family: var(--font-serif); font-weight: 800; font-size: 20px;">Insights IA</span>
+  </header>
+
+  <!-- CONTENT -->
+  <main class="mobile-content" id="m-chat-container">
+    
+    <!-- Welcome message -->
+    <div class="chat-bubble ai">
+      <div style="font-size: 9px; font-weight: 700; color: var(--pine); margin-bottom: 2px;">FARO IA</div>
+      Hola Marisol. ¿Qué reporte de ventas o inventario deseas analizar en tu celular?
+    </div>
+
+  </main>
+
+  <!-- BOTTOM PANEL -->
+  <div style="position: fixed; bottom: 68px; left: 0; right: 0; background: var(--surface-raised); border-top: 1px solid var(--border); padding: 12px; display: flex; flex-direction: column; gap: 8px; z-index: 90;">
+    <!-- Shortcuts -->
+    <div style="display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px;" class="faro-feed">
+      <button class="shortcut-pill" onclick="askMobPreset('Desglose de hoy', 'metodos')">Cobros de hoy</button>
+      <button class="shortcut-pill" onclick="askMobPreset('Venta semanal', 'semana')">Ventas de la semana</button>
+      <button class="shortcut-pill" onclick="askMobPreset('Existencias críticas', 'stock')">Stock Crítico</button>
+    </div>
+
+    <!-- Input -->
+    <form onsubmit="sendMobMessage(event)" style="display: flex; gap: 8px;">
+      <input type="text" id="m-chat-input" placeholder="Pregunta a Faro IA..." style="flex:1; height: 38px; border: 1px solid var(--border-strong); border-radius: 8px; padding: 0 12px; font-size: 13.5px; background: var(--surface);" />
+      <button type="submit" style="width: 38px; height: 38px; border-radius: 8px; background: var(--cognac); color: var(--text-on-brand); border: none; display: flex; align-items: center; justify-content: center;">
+        <i data-lucide="arrow-up" size="16"></i>
+      </button>
+    </form>
+  </div>
+
+  <!-- MOBILE NAVIGATION -->
+  <nav class="mobile-nav">
+    <a href="mobile-command-center.html" class="nav-item">
+      <i data-lucide="home" size="20"></i>
+      <span>Inicio</span>
+    </a>
+    <a href="mobile-inventario.html" class="nav-item">
+      <i data-lucide="package" size="20"></i>
+      <span>Stock</span>
+    </a>
+    <a href="mobile-reportes.html" class="nav-item active">
+      <i data-lucide="bar-chart-2" size="20"></i>
+      <span>Insights</span>
+    </a>
+    <a href="mobile-cuenta.html" class="nav-item">
+      <i data-lucide="settings" size="20"></i>
+      <span>Ajustes</span>
+    </a>
+    <a href="mobile-factura.html" class="nav-item">
+      <i data-lucide="receipt" size="20"></i>
+      <span>SAT QR</span>
+    </a>
+  </nav>
+
+  <script>
+    let chatIdx = 0;
+
+    function sendMobMessage(e) {
+      if (e) e.preventDefault();
+      const input = document.getElementById('m-chat-input');
+      const val = input.value;
+      if (!val.trim()) return;
+
+      appendMobBubble(val, 'user');
+      input.value = '';
+
+      setTimeout(() => {
+        const reply = Faro.getAiResponse(val);
+        appendMobBubble(reply, 'ai');
+      }, 500);
+    }
+
+    function askMobPreset(promptText, key) {
+      appendMobBubble(promptText, 'user');
+
+      setTimeout(() => {
+        if (key === 'metodos') {
+          const text = "Aquí tienes el desglose de tus cobros hoy:";
+          appendMobChartBubble(text, 'doughnut', getMobMethodsData());
+        } else if (key === 'semana') {
+          const text = "Histórico de ventas de los últimos 7 días:";
+          appendMobChartBubble(text, 'bar', getMobWeeklyData());
+        } else if (key === 'stock') {
+          const catalog = Faro.getCatalog();
+          const low = catalog.filter(p => p.stock <= 15);
+          let text = "El inventario está estable.";
+          if (low.length > 0) {
+            text = `Detecto **${low.length} productos** bajos de existencias. Te sugiero aplicar el **Reorden sugerido IA** desde la pestaña Stock.`;
+          }
+          appendMobBubble(text, 'ai');
+        }
+      }, 500);
+    }
+
+    function appendMobBubble(text, sender) {
+      const container = document.getElementById('m-chat-container');
+      const bubble = document.createElement('div');
+      bubble.className = `chat-bubble ${sender}`;
+
+      const label = sender === 'user' ? 'TÚ' : 'FARO IA';
+      const labelColor = sender === 'user' ? 'var(--text-on-brand)' : 'var(--pine)';
+
+      bubble.innerHTML = `
+        <div style="font-size: 9px; font-weight: 700; color: ${labelColor}; margin-bottom: 2px;">${label}</div>
+        <div>${text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')}</div>
+      `;
+
+      container.appendChild(bubble);
+      container.scrollTop = container.scrollHeight;
+    }
+
+    function appendMobChartBubble(text, chartType, chartData) {
+      const container = document.getElementById('m-chat-container');
+      const bubble = document.createElement('div');
+      bubble.className = 'chat-bubble ai';
+
+      const canvasId = `mob-canvas-${chatIdx++}`;
+
+      bubble.innerHTML = `
+        <div style="font-size: 9px; font-weight: 700; color: var(--pine); margin-bottom: 2px;">FARO IA</div>
+        <div>${text}</div>
+        <div class="chart-container-mobile">
+          <canvas id="${canvasId}" style="width: 100%; height: 100%;"></canvas>
+        </div>
+      `;
+
+      container.appendChild(bubble);
+      container.scrollTop = container.scrollHeight;
+
+      // Draw Chart
+      const ctx = document.getElementById(canvasId).getContext('2d');
+      const fontColor = Faro.getTheme() === 'dark' ? '#EFECE5' : '#2B2624';
+      const gridColor = Faro.getTheme() === 'dark' ? '#3D3835' : '#DED9CF';
+
+      let config = {
+        type: chartType,
+        data: chartData.data,
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: {
+                color: fontColor,
+                font: { family: 'Inter', size: 9 }
+              }
+            }
+          }
+        }
+      };
+
+      if (chartType === 'bar') {
+        config.options.scales = {
+          x: { grid: { color: gridColor }, ticks: { color: fontColor, font: { size: 8 } } },
+          y: { grid: { color: gridColor }, ticks: { color: fontColor, font: { size: 8 } } }
+        };
+      }
+
+      new Chart(ctx, config);
+    }
+
+    function getMobMethodsData() {
+      const txs = Faro.getTransactions();
+      let cash = 12000, card = 0, spei = 0;
+      txs.forEach(t => {
+        if (t.method.includes('efectivo')) cash += t.total;
+        if (t.method.includes('tarjeta')) card += t.total;
+        if (t.method.includes('transferencia')) spei += t.total;
+      });
+      return {
+        data: {
+          labels: ['Cash', 'Card', 'SPEI'],
+          datasets: [{
+            data: [cash, card, spei],
+            backgroundColor: ['#4A5D52', '#C87433', '#6B635E'],
+            borderWidth: 0
+          }]
+        }
+      };
+    }
+
+    function getMobWeeklyData() {
+      return {
+        data: {
+          labels: ['L', 'M', 'M', 'J', 'V', 'S', 'D'],
+          datasets: [{
+            label: 'Ventas',
+            data: [31, 28, 35, 42, 48, 24, 12],
+            backgroundColor: '#4A5D52',
+            borderRadius: 4
+          }]
+        }
+      };
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Check query param from searchlight redirection
+      const params = new URLSearchParams(window.location.search);
+      const q = params.get('q');
+      if (q) {
+        document.getElementById('m-chat-input').value = q;
+        sendMobMessage();
+      }
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>

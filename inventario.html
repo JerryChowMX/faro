@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Faro · Inventario</title>
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/fonts.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/colors.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/typography.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/spacing.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/base.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/styles.css">
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="app.js"></script>
+  <style>
+    html, body {
+      margin: 0;
+      background: var(--bg);
+      font-family: var(--font-sans);
+      color: var(--text-primary);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .filter-btn {
+      height: 38px;
+      padding: 0 16px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      border-radius: var(--radius-pill);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all var(--dur-fast) var(--ease-out);
+    }
+    .filter-btn.active {
+      background: var(--pine);
+      color: var(--text-on-brand);
+      border-color: var(--pine);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+    th {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-tertiary);
+      padding: 16px 20px;
+      border-bottom: 2px solid var(--border);
+    }
+    td {
+      padding: 16px 20px;
+      border-bottom: 1px solid var(--border);
+      font-size: 14.5px;
+    }
+    tr:hover {
+      background: var(--surface-raised);
+    }
+
+    .btn-edit {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .btn-edit:hover {
+      border-color: var(--cognac);
+      color: var(--cognac-deep);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============ GLOBAL HEADER ============ -->
+  <header style="flex: none; height: 76px; padding: 0 48px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border);">
+    <div style="display: flex; align-items: center; gap: 30px;">
+      <div style="display: flex; align-items: baseline;">
+        <span style="font-family: var(--font-serif); font-weight: 800; font-size: 30px; letter-spacing: -0.03em; color: var(--text-primary); line-height: 1;">Faro</span>
+        <span style="font-family: var(--font-serif); font-weight: 800; font-size: 30px; color: var(--cognac); line-height: 1;">.</span>
+      </div>
+      <nav style="display: flex; align-items: center; gap: 4px;">
+        <a href="command-center.html" style="padding: 8px 14px; border-radius: var(--radius-md); font-size: 14px; font-weight: 500; color: var(--text-secondary); text-decoration: none;" style-hover="background: var(--surface);">Inicio</a>
+        <a href="inventario.html" style="padding: 8px 14px; border-radius: var(--radius-md); font-size: 14px; font-weight: 600; color: var(--text-primary); text-decoration: none; background: var(--surface);">Inventario</a>
+        <a href="reportes.html" style="padding: 8px 14px; border-radius: var(--radius-md); font-size: 14px; font-weight: 500; color: var(--text-secondary); text-decoration: none;" style-hover="background: var(--surface);">Reportes</a>
+        <a href="cuenta.html" style="padding: 8px 14px; border-radius: var(--radius-md); font-size: 14px; font-weight: 500; color: var(--text-secondary); text-decoration: none;" style-hover="background: var(--surface);">Cuenta</a>
+      </nav>
+    </div>
+    
+    <div style="display: flex; align-items: center; gap: 18px;">
+      <span style="font-size: 13px; color: var(--text-secondary);">Day Shift / Almacén activo</span>
+      <div style="display: flex; align-items: center; gap: 11px; padding: 5px 14px 5px 5px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface);">
+        <span style="width: 34px; height: 34px; border-radius: 50%; background: var(--cognac); color: var(--text-on-brand); display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-serif); font-weight: 800; font-size: 15px; letter-spacing: -0.02em;">MV</span>
+        <div style="display: flex; flex-direction: column; line-height: 1.15;">
+          <span style="font-size: 13.5px; font-weight: 600; color: var(--text-primary);">Marisol Vega</span>
+          <span style="font-size: 11.5px; color: var(--text-tertiary);">Ferretería San José</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ BODY ============ -->
+  <div style="flex: 1; min-height: 0; padding: 32px 48px; display: flex; flex-direction: column; gap: 24px; overflow-y: auto;">
+    
+    <!-- Title + AI Reorder CTA -->
+    <div style="display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;">
+      <div>
+        <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cognac);">Almacén central</span>
+        <h1 style="margin: 6px 0 2px; font-family: var(--font-serif); font-weight: 800; font-size: 38px; letter-spacing: -0.02em; color: var(--text-primary);">Control de Inventario</h1>
+        <p style="margin: 0; font-size: 14.5px; color: var(--text-secondary);">Monitorea existencias, alertas críticas y aplica reórdenes automáticos sugeridos por IA.</p>
+      </div>
+
+      <button id="ai-reorder-btn" onclick="applyAiReorder()" style="display: none; align-items: center; gap: 10px; height: 50px; padding: 0 20px; background: var(--pine); color: var(--text-on-brand); border: none; border-radius: var(--radius-md); font-family: var(--font-sans); font-size: 14.5px; font-weight: 600; cursor: pointer; box-shadow: var(--shadow-md);">
+        <i data-lucide="sparkles"></i>
+        <span>Aplicar Reorden sugerido IA</span>
+      </button>
+    </div>
+
+    <!-- Inventory Summary cards -->
+    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; flex-shrink: 0;">
+      <div style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px 22px;">
+        <div style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--text-tertiary); letter-spacing: 0.08em; margin-bottom: 8px;">Valuación de Almacén</div>
+        <div style="font-family: var(--font-serif); font-weight: 800; font-size: 28px; color: var(--text-primary);" id="total-val-calc">$0.00</div>
+      </div>
+      <div style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px 22px;">
+        <div style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--text-tertiary); letter-spacing: 0.08em; margin-bottom: 8px;">Alertas de Stock Crítico</div>
+        <div style="font-family: var(--font-serif); font-weight: 800; font-size: 28px; color: var(--negative);" id="critical-stock-calc">0 productos</div>
+      </div>
+      <div style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px 22px;">
+        <div style="font-size: 11px; font-weight: 600; text-transform: uppercase; color: var(--text-tertiary); letter-spacing: 0.08em; margin-bottom: 8px;">Pedido Sugerido IA</div>
+        <div style="font-family: var(--font-serif); font-weight: 800; font-size: 28px; color: var(--pine);" id="reorder-size-calc">Ninguno</div>
+      </div>
+    </div>
+
+    <!-- Search + Filter Bar -->
+    <div style="display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-shrink: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 14px 20px;">
+      <div style="position: relative; width: 340px;">
+        <i data-lucide="search" size="18" style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--text-tertiary);"></i>
+        <input type="text" id="inventory-search" placeholder="Buscar por nombre o SKU..." style="width: 100%; height: 42px; border: 1px solid var(--border-strong); border-radius: 10px; padding: 0 16px 0 44px; outline: none; background: var(--surface-raised); font-family: var(--font-sans); font-size: 14.5px; color: var(--text-primary); box-sizing: border-box;" oninput="renderTable(this.value)" />
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 8px;">
+        <button class="filter-btn active" id="filter-all" onclick="setFilter('all')">Todos</button>
+        <button class="filter-btn" id="filter-critical" onclick="setFilter('critical')">Crítico</button>
+        <button class="filter-btn" id="filter-normal" onclick="setFilter('normal')">Sanos</button>
+      </div>
+    </div>
+
+    <!-- Inventory Table Card -->
+    <div style="flex: 1; min-height: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; display: flex; flex-direction: column;">
+      <div style="flex: 1; min-height: 0; overflow-y: auto;">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 120px;">SKU</th>
+              <th>Producto</th>
+              <th style="width: 260px;">Stock</th>
+              <th style="width: 150px;">Estado</th>
+              <th style="width: 220px;">Faro IA Reorden</th>
+              <th style="width: 100px; text-align: right;">Ajustar</th>
+            </tr>
+          </thead>
+          <tbody id="inventory-rows">
+            <!-- Dynamically populated -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Edit Stock Modal Dialog -->
+  <div id="edit-modal" style="display: none; position: absolute; inset: 0; z-index: 100; background: var(--overlay); align-items: center; justify-content: center;">
+    <div style="width: 440px; background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: 20px; box-shadow: var(--shadow-xl); padding: 26px; box-sizing: border-box;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
+        <h3 style="margin: 0; font-family: var(--font-serif); font-size: 22px; font-weight: 800;" id="modal-title">Ajustar Existencia</h3>
+        <button onclick="closeModal()" style="border: none; background: transparent; color: var(--text-secondary); cursor: pointer;"><i data-lucide="x" size="20"></i></button>
+      </div>
+      <p style="margin: 0 0 18px; font-size: 14.5px; color: var(--text-secondary);" id="modal-desc">Producto name</p>
+      
+      <div style="display: flex; align-items: center; justify-content: center; gap: 14px; margin-bottom: 28px;">
+        <button onclick="adjustVal(-5)" style="width: 44px; height: 44px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface); font-size: 16px; font-weight: 600; cursor: pointer;">-5</button>
+        <button onclick="adjustVal(-1)" style="width: 44px; height: 44px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface); font-size: 16px; font-weight: 600; cursor: pointer;">-1</button>
+        <input type="number" id="modal-stock-input" style="width: 90px; height: 46px; text-align: center; border: 1.5px solid var(--border-strong); border-radius: 10px; outline: none; background: var(--surface-raised); font-family: var(--font-sans); font-size: 22px; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums;" />
+        <button onclick="adjustVal(1)" style="width: 44px; height: 44px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface); font-size: 16px; font-weight: 600; cursor: pointer;">+1</button>
+        <button onclick="adjustVal(5)" style="width: 44px; height: 44px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface); font-size: 16px; font-weight: 600; cursor: pointer;">+5</button>
+      </div>
+
+      <div style="display: flex; align-items: center; gap: 12px;">
+        <button onclick="closeModal()" style="flex: 1; height: 48px; border-radius: 10px; border: 1px solid var(--border-strong); background: transparent; font-family: var(--font-sans); font-size: 15px; font-weight: 600; cursor: pointer;">Cancelar</button>
+        <button onclick="saveStock()" style="flex: 1; height: 48px; border-radius: 10px; border: none; background: var(--cognac); color: var(--text-on-brand); font-family: var(--font-sans); font-size: 15px; font-weight: 600; cursor: pointer;">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Success Toast -->
+  <div id="toast" style="display: none; position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); background: var(--pine); color: var(--alabaster-cream); padding: 14px 24px; border-radius: 12px; box-shadow: var(--shadow-lg); align-items: center; gap: 12px; font-size: 15px; font-weight: 600; z-index: 110; animation: faroPopIn 240ms ease;">
+    <i data-lucide="check" size="20"></i>
+    <span id="toast-msg">Operación completada</span>
+  </div>
+
+  <script>
+    let activeFilter = 'all';
+    let editProdId = null;
+
+    function renderInventory() {
+      const catalog = Faro.getCatalog();
+
+      // 1. Calculate overall stats
+      const valuation = catalog.reduce((s, p) => s + p.retail * p.stock, 0);
+      const criticalCount = catalog.filter(p => p.stock <= 15).length;
+      
+      document.getElementById('total-val-calc').textContent = Faro.fmt(valuation);
+      document.getElementById('critical-stock-calc').textContent = `${criticalCount} productos`;
+      
+      const reorderBtn = document.getElementById('ai-reorder-btn');
+      const reorderCalc = document.getElementById('reorder-size-calc');
+      
+      if (criticalCount > 0) {
+        reorderBtn.style.display = 'inline-flex';
+        reorderCalc.textContent = `Ajustar stock (${criticalCount} items)`;
+      } else {
+        reorderBtn.style.display = 'none';
+        reorderCalc.textContent = 'Ninguno';
+      }
+
+      renderTable();
+    }
+
+    function renderTable(searchVal = '') {
+      const catalog = Faro.getCatalog();
+      const tbody = document.getElementById('inventory-rows');
+      tbody.innerHTML = '';
+
+      const query = searchVal.trim().toLowerCase();
+
+      catalog.forEach(p => {
+        // Apply status filter
+        const isCritical = p.stock <= 15;
+        if (activeFilter === 'critical' && !isCritical) return;
+        if (activeFilter === 'normal' && isCritical) return;
+
+        // Apply search query filter
+        if (query && !p.name.toLowerCase().includes(query) && !p.sku.toLowerCase().includes(query)) return;
+
+        // Create row
+        const tr = document.createElement('tr');
+        
+        let statusBadge = `<span style="font-size: 11px; font-weight: 600; background: var(--pine-wash); color: var(--pine); padding: 4px 9px; border-radius: var(--radius-pill); display: inline-flex; align-items: center; gap: 5px;"><span style="width: 6px; height: 6px; border-radius: 50%; background: var(--pine);"></span>Sano</span>`;
+        if (p.stock === 0) {
+          statusBadge = `<span style="font-size: 11px; font-weight: 600; background: var(--negative-wash); color: var(--negative); padding: 4px 9px; border-radius: var(--radius-pill); display: inline-flex; align-items: center; gap: 5px;"><span style="width: 6px; height: 6px; border-radius: 50%; background: var(--negative);"></span>Agotado</span>`;
+        } else if (p.stock <= 15) {
+          statusBadge = `<span style="font-size: 11px; font-weight: 600; background: var(--warning-wash); color: var(--warning); padding: 4px 9px; border-radius: var(--radius-pill); display: inline-flex; align-items: center; gap: 5px;"><span style="width: 6px; height: 6px; border-radius: 50%; background: var(--warning);"></span>Crítico</span>`;
+        }
+
+        // Progress bar scaling
+        const maxVal = 200;
+        const widthPct = Math.min(100, Math.round((p.stock / maxVal) * 100)) + '%';
+        const barColor = isCritical ? 'var(--warning)' : 'var(--pine)';
+
+        // IA Reorder Column
+        let aiReorderStr = '<span style="font-size: 13.5px; color: var(--text-tertiary);">—</span>';
+        if (isCritical) {
+          const sugQty = p.stock === 0 ? 150 : 120;
+          aiReorderStr = `
+            <span style="font-size: 13.5px; color: var(--pine); font-weight: 600; display: inline-flex; align-items: center; gap: 5px;">
+              <i data-lucide="sparkles" size="14"></i>
+              Reordenar +${sugQty}
+            </span>
+          `;
+        }
+
+        tr.innerHTML = `
+          <td style="font-family: var(--font-sans); font-weight: 600; color: var(--text-secondary);">${p.sku}</td>
+          <td>
+            <div style="font-weight: 600; color: var(--text-primary);">${p.name}</div>
+            <div style="font-size: 12.5px; color: var(--text-secondary); margin-top: 2px;">${p.sub}</div>
+          </td>
+          <td>
+            <div style="display: flex; align-items: center; gap: 12px;">
+              <span style="font-weight: 600; font-variant-numeric: tabular-nums; width: 40px;">${p.stock}</span>
+              <div style="flex: 1; height: 6px; border-radius: 999px; background: var(--border); overflow: hidden;">
+                <div style="height: 100%; width: ${widthPct}; background: ${barColor}; border-radius: 999px;"></div>
+              </div>
+            </div>
+          </td>
+          <td>${statusBadge}</td>
+          <td>${aiReorderStr}</td>
+          <td style="text-align: right;">
+            <button class="btn-edit" onclick="openEdit(${p.id})">
+              <i data-lucide="edit-3" size="14"></i>
+            </button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      lucide.createIcons();
+    }
+
+    function setFilter(filter) {
+      activeFilter = filter;
+      document.querySelectorAll('.filter-btn').forEach(btn => btn.classList.remove('active'));
+      document.getElementById(`filter-${filter}`).classList.add('active');
+      renderTable(document.getElementById('inventory-search').value);
+    }
+
+    // --- Modal Stock Edit ---
+    function openEdit(id) {
+      const p = Faro.getCatalog().find(x => x.id === id);
+      if (!p) return;
+
+      editProdId = id;
+      document.getElementById('modal-title').textContent = 'Ajustar Existencia';
+      document.getElementById('modal-desc').textContent = `${p.name} (${p.sku})`;
+      document.getElementById('modal-stock-input').value = p.stock;
+      document.getElementById('edit-modal').style.display = 'flex';
+    }
+
+    function closeModal() {
+      document.getElementById('edit-modal').style.display = 'none';
+      editProdId = null;
+    }
+
+    function adjustVal(delta) {
+      const input = document.getElementById('modal-stock-input');
+      input.value = Math.max(0, parseInt(input.value) + delta);
+    }
+
+    function saveStock() {
+      const input = document.getElementById('modal-stock-input');
+      const val = Math.max(0, parseInt(input.value) || 0);
+
+      const catalog = Faro.getCatalog();
+      const p = catalog.find(x => x.id === editProdId);
+      if (p) {
+        p.stock = val;
+        Faro.setCatalog(catalog);
+        showToast('Existencia actualizada correctamente');
+      }
+
+      closeModal();
+      renderInventory();
+    }
+
+    // --- IA suggested reorders ---
+    function applyAiReorder() {
+      const catalog = Faro.getCatalog();
+      let totalAdded = 0;
+      
+      catalog.forEach(p => {
+        if (p.stock <= 15) {
+          const addAmt = p.stock === 0 ? 150 : 120;
+          p.stock += addAmt;
+          totalAdded += addAmt;
+        }
+      });
+
+      Faro.setCatalog(catalog);
+      showToast(`Pedido sugerido aplicado · se agregaron ${totalAdded} piezas en total`);
+      renderInventory();
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.style.display = 'flex';
+      setTimeout(() => {
+        toast.style.display = 'none';
+      }, 3500);
+    }
+
+    // --- SYNC REGISTER ---
+    Faro.on('catalog-updated', renderInventory);
+    Faro.on('transactions-updated', renderInventory);
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderInventory();
+    });
+  </script>
+</body>
+</html>

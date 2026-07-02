@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Faro Móvil · Inventario</title>
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/fonts.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/colors.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/typography.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/spacing.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/base.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/styles.css">
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="app.js"></script>
+  <style>
+    html, body {
+      margin: 0;
+      background: var(--bg);
+      font-family: var(--font-sans);
+      color: var(--text-primary);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .mobile-header {
+      height: 60px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-raised);
+      flex-shrink: 0;
+    }
+
+    .mobile-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      padding-bottom: 90px;
+    }
+
+    .mobile-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 68px;
+      background: var(--surface-raised);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      z-index: 100;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .nav-item.active {
+      color: var(--cognac);
+    }
+
+    .filter-pill {
+      height: 32px;
+      padding: 0 12px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--text-secondary);
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .filter-pill.active {
+      background: var(--pine);
+      color: var(--text-on-brand);
+      border-color: var(--pine);
+    }
+
+    .stock-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="mobile-header">
+    <span style="font-family: var(--font-serif); font-weight: 800; font-size: 20px;">Inventario</span>
+    <button onclick="applyMobileReorder()" id="mob-reorder-btn" style="display: none; height: 32px; padding: 0 10px; background: var(--pine); color: var(--text-on-brand); border: none; border-radius: 8px; font-size: 11px; font-weight: 600; cursor: pointer; align-items: center; gap: 4px;">
+      <i data-lucide="sparkles" size="10"></i> Reorden IA
+    </button>
+  </header>
+
+  <!-- CONTENT -->
+  <main class="mobile-content">
+    
+    <!-- Searchlight -->
+    <div style="height: 44px; border: 1px solid var(--border-strong); border-radius: 10px; background: var(--surface-raised); display: flex; align-items: center; padding: 0 10px; margin-bottom: 12px;">
+      <i data-lucide="search" size="16" style="color: var(--text-tertiary); margin-right: 6px;"></i>
+      <input type="text" id="mob-search" placeholder="Buscar por SKU o descripción..." style="flex:1; border:none; outline:none; background:transparent; font-family:var(--font-sans); font-size:13.5px; color:var(--text-primary);" oninput="renderMobileTable(this.value)" />
+    </div>
+
+    <!-- Filters -->
+    <div style="display: flex; gap: 8px; margin-bottom: 16px;">
+      <button class="filter-pill active" id="f-all" onclick="setMobileFilter('all')">Todos</button>
+      <button class="filter-pill" id="f-crit" onclick="setMobileFilter('critical')">Críticos</button>
+    </div>
+
+    <!-- List -->
+    <div style="background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 6px 16px;" id="mob-list-card">
+      <div id="mob-stock-list">
+        <!-- populated dynamically -->
+      </div>
+    </div>
+
+  </main>
+
+  <!-- MOBILE NAVIGATION -->
+  <nav class="mobile-nav">
+    <a href="mobile-command-center.html" class="nav-item">
+      <i data-lucide="home" size="20"></i>
+      <span>Inicio</span>
+    </a>
+    <a href="mobile-inventario.html" class="nav-item active">
+      <i data-lucide="package" size="20"></i>
+      <span>Stock</span>
+    </a>
+    <a href="mobile-reportes.html" class="nav-item">
+      <i data-lucide="bar-chart-2" size="20"></i>
+      <span>Insights</span>
+    </a>
+    <a href="mobile-cuenta.html" class="nav-item">
+      <i data-lucide="settings" size="20"></i>
+      <span>Ajustes</span>
+    </a>
+    <a href="mobile-factura.html" class="nav-item">
+      <i data-lucide="receipt" size="20"></i>
+      <span>SAT QR</span>
+    </a>
+  </nav>
+
+  <!-- Audit Modal -->
+  <div id="mob-modal" style="display: none; position: absolute; inset: 0; z-index: 110; background: var(--overlay); align-items: center; justify-content: center; padding: 20px;">
+    <div style="width: 100%; max-width: 320px; background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: 16px; padding: 20px; box-sizing: border-box;">
+      <h3 style="margin: 0 0 4px; font-family: var(--font-serif); font-size: 18px;" id="m-title">Auditar Stock</h3>
+      <p style="margin: 0 0 16px; font-size: 12.5px; color: var(--text-secondary);" id="m-desc">Producto</p>
+      
+      <div style="display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 20px;">
+        <button onclick="adjMobVal(-1)" style="width: 38px; height: 38px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); font-size: 20px; font-weight: 600;">−</button>
+        <input type="number" id="m-input" style="width: 70px; height: 40px; text-align: center; border: 1px solid var(--border-strong); border-radius: 8px; font-size: 18px; font-weight: 700; color: var(--text-primary);" />
+        <button onclick="adjMobVal(1)" style="width: 38px; height: 38px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); font-size: 20px; font-weight: 600;">+</button>
+      </div>
+
+      <div style="display: flex; gap: 8px;">
+        <button onclick="closeMobModal()" style="flex: 1; height: 40px; border-radius: 8px; border: 1px solid var(--border-strong); background: transparent; font-size: 13.5px; font-weight: 600;">Cancelar</button>
+        <button onclick="saveMobStock()" style="flex: 1; height: 40px; border-radius: 8px; border: none; background: var(--cognac); color: var(--text-on-brand); font-size: 13.5px; font-weight: 600;">Guardar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let activeFilter = 'all';
+    let editId = null;
+
+    function renderMobileStock() {
+      const catalog = Faro.getCatalog();
+      const critCount = catalog.filter(p => p.stock <= 15).length;
+      document.getElementById('mob-reorder-btn').style.display = critCount > 0 ? 'inline-flex' : 'none';
+
+      renderMobileTable();
+    }
+
+    function renderMobileTable(searchVal = '') {
+      const catalog = Faro.getCatalog();
+      const container = document.getElementById('mob-stock-list');
+      container.innerHTML = '';
+
+      const query = searchVal.trim().toLowerCase();
+
+      catalog.forEach(p => {
+        const isCritical = p.stock <= 15;
+        if (activeFilter === 'critical' && !isCritical) return;
+        if (query && !p.name.toLowerCase().includes(query) && !p.sku.toLowerCase().includes(query)) return;
+
+        const row = document.createElement('div');
+        row.className = 'stock-row';
+
+        let badgeStyle = `font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 99px; background: var(--pine-wash); color: var(--pine);`;
+        let badgeLabel = 'Sano';
+        if (p.stock === 0) {
+          badgeStyle = `font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 99px; background: var(--negative-wash); color: var(--negative);`;
+          badgeLabel = 'Agotado';
+        } else if (p.stock <= 15) {
+          badgeStyle = `font-size: 10px; font-weight: 600; padding: 2px 7px; border-radius: 99px; background: var(--warning-wash); color: var(--warning);`;
+          badgeLabel = 'Crítico';
+        }
+
+        row.innerHTML = `
+          <div style="min-width: 0; flex: 1; padding-right: 8px;">
+            <div style="font-weight: 600; font-size: 13.5px; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">${p.name}</div>
+            <div style="font-size: 11.5px; color: var(--text-tertiary); margin-top: 2px;">SKU ${p.sku} · <span style="${badgeStyle}">${badgeLabel}</span></div>
+          </div>
+          <div style="display: flex; align-items: center; gap: 12px; flex-shrink: 0;">
+            <span style="font-family: var(--font-serif); font-weight: 700; font-size: 17px; min-width: 32px; text-align: right;">${p.stock}</span>
+            <button onclick="openMobEdit(${p.id})" style="width: 30px; height: 30px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-raised); color: var(--text-secondary); cursor: pointer; display: inline-flex; align-items: center; justify-content: center;">
+              <i data-lucide="edit-2" size="12"></i>
+            </button>
+          </div>
+        `;
+        container.appendChild(row);
+      });
+
+      lucide.createIcons();
+    }
+
+    function setMobileFilter(filter) {
+      activeFilter = filter;
+      document.getElementById('f-all').classList.remove('active');
+      document.getElementById('f-crit').classList.remove('active');
+      document.getElementById(`f-${filter === 'all' ? 'all' : 'crit'}`).classList.add('active');
+      renderMobileTable(document.getElementById('mob-search').value);
+    }
+
+    function openMobEdit(id) {
+      const p = Faro.getCatalog().find(x => x.id === id);
+      if (!p) return;
+
+      editId = id;
+      document.getElementById('m-title').textContent = 'Auditar Existencia';
+      document.getElementById('m-desc').textContent = `${p.name} (${p.sku})`;
+      document.getElementById('m-input').value = p.stock;
+      document.getElementById('mob-modal').style.display = 'flex';
+    }
+
+    function closeMobModal() {
+      document.getElementById('mob-modal').style.display = 'none';
+      editId = null;
+    }
+
+    function adjMobVal(delta) {
+      const input = document.getElementById('m-input');
+      input.value = Math.max(0, parseInt(input.value) + delta);
+    }
+
+    function saveMobStock() {
+      const input = document.getElementById('m-input');
+      const val = Math.max(0, parseInt(input.value) || 0);
+
+      const catalog = Faro.getCatalog();
+      const p = catalog.find(x => x.id === editId);
+      if (p) {
+        p.stock = val;
+        Faro.setCatalog(catalog);
+      }
+      closeMobModal();
+      renderMobileStock();
+    }
+
+    function applyMobileReorder() {
+      const catalog = Faro.getCatalog();
+      catalog.forEach(p => {
+        if (p.stock <= 15) {
+          p.stock += p.stock === 0 ? 150 : 120;
+        }
+      });
+      Faro.setCatalog(catalog);
+      renderMobileStock();
+    }
+
+    Faro.on('catalog-updated', renderMobileStock);
+    
+    document.addEventListener('DOMContentLoaded', () => {
+      renderMobileStock();
+    });
+  </script>
+</body>
+</html>

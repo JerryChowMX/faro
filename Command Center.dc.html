@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/fonts.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/colors.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/typography.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/spacing.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/base.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/styles.css">
+  <script src="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/_ds_bundle.js"></script>
+  <style>
+    html, body { margin: 0; background: #E7E2D8; }
+    .faro-feed::-webkit-scrollbar { width: 0; }
+    @keyframes faroFeedIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes faroLivePulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.4; transform: scale(0.82); } }
+    @keyframes faroCaretBlink { 0%,49% { opacity: 1; } 50%,100% { opacity: 0; } }
+    @keyframes faroPopIn { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: translateY(0); } }
+    .faro-searchlight-input::placeholder { color: var(--text-disabled); opacity: 1; }
+  </style>
+</helmet>
+
+<div data-screen-label="Faro · Command Center (inicio)" style="width: 1440px; height: 900px; background: var(--bg); display: flex; flex-direction: column; font-family: var(--font-sans); color: var(--text-primary); overflow: hidden; position: relative;">
+
+  <!-- ============ GLOBAL HEADER ============ -->
+  <header style="flex: none; height: 76px; padding: 0 48px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border);">
+    <div style="display: flex; align-items: center; gap: 30px;">
+      <div style="display: flex; align-items: baseline;">
+        <span style="font-family: var(--font-serif); font-weight: 800; font-size: 30px; letter-spacing: -0.03em; color: var(--text-primary); line-height: 1;">Faro</span>
+        <span style="font-family: var(--font-serif); font-weight: 800; font-size: 30px; color: var(--cognac); line-height: 1;">.</span>
+      </div>
+      <nav style="display: flex; align-items: center; gap: 4px;">
+        <a href="Command Center.dc.html" style="padding: 8px 14px; border-radius: var(--radius-md); font-size: 14px; font-weight: 600; color: var(--text-primary); text-decoration: none; background: var(--surface);">Inicio</a>
+        <a href="Inventario.dc.html" style="padding: 8px 14px; border-radius: var(--radius-md); font-size: 14px; font-weight: 500; color: var(--text-secondary); text-decoration: none;" style-hover="background: var(--surface);">Inventario</a>
+        <a href="Reporte Conversacional.dc.html" style="padding: 8px 14px; border-radius: var(--radius-md); font-size: 14px; font-weight: 500; color: var(--text-secondary); text-decoration: none;" style-hover="background: var(--surface);">Reportes</a>
+        <a href="Cuenta.dc.html" style="padding: 8px 14px; border-radius: var(--radius-md); font-size: 14px; font-weight: 500; color: var(--text-secondary); text-decoration: none;" style-hover="background: var(--surface);">Cuenta</a>
+      </nav>
+    </div>
+    <div style="display: flex; align-items: center; gap: 18px;">
+      <div style="display: flex; align-items: center; gap: 8px; padding: 7px 14px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface);">
+        <span style="width: 7px; height: 7px; border-radius: 50%; background: var(--pine); animation: faroLivePulse 1.9s var(--ease-in-out) infinite;"></span>
+        <span style="font-size: 13px; font-weight: 600; color: var(--text-secondary);">Tienda abierta · 2 cajas activas</span>
+      </div>
+      <button style="position: relative; width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--border); background: var(--surface); color: var(--text-secondary); cursor: pointer; display: inline-flex; align-items: center; justify-content: center;" style-hover="background: var(--surface-raised);" style-active="transform: scale(0.94);" aria-label="Notificaciones">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.268 21a2 2 0 0 0 3.464 0"></path><path d="M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326"></path></svg>
+        <span style="position: absolute; top: 9px; right: 10px; width: 8px; height: 8px; border-radius: 50%; background: var(--cognac); border: 2px solid var(--surface);"></span>
+      </button>
+      <div style="display: flex; align-items: center; gap: 11px; padding: 5px 14px 5px 5px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface);">
+        <span style="width: 34px; height: 34px; border-radius: 50%; background: var(--cognac); color: var(--text-on-brand); display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-serif); font-weight: 800; font-size: 15px; letter-spacing: -0.02em;">MV</span>
+        <div style="display: flex; flex-direction: column; line-height: 1.15;">
+          <span style="font-size: 13.5px; font-weight: 600; color: var(--text-primary);">Marisol Vega</span>
+          <span style="font-size: 11.5px; color: var(--text-tertiary);">Ferretería San José</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ BODY ============ -->
+  <div style="flex: 1; min-height: 0; padding: 0 48px; display: flex; flex-direction: column;">
+
+    <!-- ===== SEARCHLIGHT (center stage) ===== -->
+    <section style="flex: none; padding: 26px 0 22px; display: flex; flex-direction: column; align-items: center;">
+      <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cognac); margin-bottom: 10px;">Faro IA · Centro de mando</span>
+      <h1 style="margin: 0 0 18px; font-family: var(--font-serif); font-weight: 800; font-size: 34px; letter-spacing: -0.025em; color: var(--text-primary); text-align: center; white-space: nowrap;">Buenos días, Marisol</h1>
+
+      <!-- the searchlight bar + live suggestions -->
+      <div style="width: 100%; max-width: 820px; position: relative; z-index: 50;">
+        <div style="display: flex; align-items: center; gap: 12px; height: 70px; padding: 0 12px 0 22px; background: var(--surface-raised); border: 1.5px solid {{ searchBorder }}; border-radius: 18px; box-shadow: var(--shadow-lg); transition: border-color var(--dur-fast) var(--ease-out);">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="var(--text-tertiary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none;"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>
+          <input id="faro-searchlight" class="faro-searchlight-input" type="text" autocomplete="off" autofocus value="{{ query }}" onChange="{{ onQuery }}" onKeyDown="{{ onKey }}" placeholder="¿Qué necesitas saber de tu negocio hoy?" style="flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-family: var(--font-sans); font-size: 19px; color: var(--text-primary); height: 100%;" />
+          <sc-if value="{{ hasQuery }}" hint-placeholder-val="{{ false }}">
+            <button onClick="{{ clearQuery }}" style="flex: none; width: 36px; height: 36px; border-radius: 10px; border: none; background: transparent; color: var(--text-tertiary); cursor: pointer; display: inline-flex; align-items: center; justify-content: center;" style-hover="background: var(--surface); color: var(--text-secondary);" style-active="transform: scale(0.92);" aria-label="Limpiar">
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"></path><path d="m6 6 12 12"></path></svg>
+            </button>
+          </sc-if>
+          <button onClick="{{ submit }}" style="flex: none; width: 50px; height: 50px; border-radius: 13px; border: none; background: var(--cognac); color: var(--text-on-brand); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; box-shadow: var(--shadow-md);" style-hover="background: var(--cognac-deep);" style-active="transform: scale(0.94);" aria-label="Preguntar a Faro IA">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path><path d="M19 10v2a7 7 0 0 1-14 0v-2"></path><line x1="12" x2="12" y1="19" y2="22"></line></svg>
+          </button>
+        </div>
+
+        <!-- live suggestions dropdown -->
+        <sc-if value="{{ showDropdown }}" hint-placeholder-val="{{ false }}">
+          <div style="position: absolute; top: calc(100% + 10px); left: 0; right: 0; background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: 16px; box-shadow: var(--shadow-xl); overflow: hidden; animation: faroPopIn 160ms var(--ease-out); text-align: left;">
+            <div style="display: flex; align-items: center; justify-content: space-between; padding: 11px 18px; border-bottom: 1px solid var(--border); background: var(--surface);">
+              <span style="display: inline-flex; align-items: center; gap: 7px; font-size: 11px; font-weight: 600; letter-spacing: 0.1em; text-transform: uppercase; color: var(--pine);">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9.9 15.5A2 2 0 0 0 8.5 14L2.4 12.5a.5.5 0 0 1 0-1L8.5 10a2 2 0 0 0 1.4-1.4L11.5 2.4a.5.5 0 0 1 1 0L14 8.5a2 2 0 0 0 1.4 1.4l6.1 1.5a.5.5 0 0 1 0 1L15.5 14a2 2 0 0 0-1.4 1.4l-1.6 6.1a.5.5 0 0 1-1 0z"></path></svg>
+                Faro IA · sugerencias
+              </span>
+              <span style="font-size: 11.5px; color: var(--text-tertiary);">↑↓ moverse · ⏎ preguntar · esc</span>
+            </div>
+            <sc-if value="{{ hasMatches }}" hint-placeholder-val="{{ true }}">
+              <div style="max-height: 320px; overflow-y: auto;">
+                <sc-for list="{{ matches }}" as="m" hint-placeholder-count="4">
+                  <a href="{{ m.href }}" style="display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 13px; padding: 13px 18px; border-bottom: 1px solid var(--border); cursor: pointer; text-decoration: none; background: {{ m.bg }};">
+                    <span style="flex: none; width: 34px; height: 34px; border-radius: 9px; background: var(--cognac-wash); color: var(--cognac-deep); display: inline-flex; align-items: center; justify-content: center;" data-chip-glyph="{{ m.icon }}"></span>
+                    <span style="min-width: 0;">
+                      <span style="display: block; font-size: 15px; font-weight: 500; color: var(--text-primary); letter-spacing: -0.01em;">{{ m.label }}</span>
+                      <span style="display: block; font-size: 11.5px; color: var(--text-tertiary); margin-top: 1px;">{{ m.tag }}</span>
+                    </span>
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--text-tertiary)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none;"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+                  </a>
+                </sc-for>
+              </div>
+            </sc-if>
+            <sc-if value="{{ noMatches }}" hint-placeholder-val="{{ false }}">
+              <a href="Reporte Conversacional.dc.html" style="display: flex; align-items: center; gap: 13px; padding: 18px; text-decoration: none; background: transparent;">
+                <span style="flex: none; width: 34px; height: 34px; border-radius: 9px; background: var(--pine-wash); color: var(--pine); display: inline-flex; align-items: center; justify-content: center;">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.9 15.5A2 2 0 0 0 8.5 14L2.4 12.5a.5.5 0 0 1 0-1L8.5 10a2 2 0 0 0 1.4-1.4L11.5 2.4a.5.5 0 0 1 1 0L14 8.5a2 2 0 0 0 1.4 1.4l6.1 1.5a.5.5 0 0 1 0 1L15.5 14a2 2 0 0 0-1.4 1.4l-1.6 6.1a.5.5 0 0 1-1 0z"></path></svg>
+                </span>
+                <span style="font-size: 14.5px; color: var(--text-secondary); line-height: 1.4;">Faro IA generará un reporte para <strong style="font-weight: 600; color: var(--text-primary);">"{{ query }}"</strong> · presiona ⏎</span>
+              </a>
+            </sc-if>
+          </div>
+        </sc-if>
+      </div>
+
+      <!-- example query chips (empty state) -->
+      <sc-if value="{{ showChips }}" hint-placeholder-val="{{ true }}">
+        <div style="display: flex; align-items: center; gap: 10px; margin-top: 16px;">
+          <span style="font-size: 12.5px; color: var(--text-tertiary);">Prueba:</span>
+          <sc-for list="{{ chips }}" as="chip" hint-placeholder-count="3">
+            <a href="{{ chip.href }}" style="display: inline-flex; align-items: center; gap: 7px; padding: 8px 14px; border: 1px solid var(--border-strong); border-radius: var(--radius-pill); background: var(--surface); color: var(--text-secondary); font-size: 13px; font-weight: 500; text-decoration: none; cursor: pointer; transition: background var(--dur-fast) var(--ease-out), border-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);" style-hover="background: var(--cognac-wash); border-color: var(--cognac); color: var(--cognac-deep);">
+              <span data-chip-glyph="{{ chip.icon }}" style="display: inline-flex;"></span>
+              {{ chip.label }}
+            </a>
+          </sc-for>
+        </div>
+      </sc-if>
+    </section>
+
+    <!-- ===== CORE LEDGER (3 metric cards) ===== -->
+    <section style="flex: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; padding-bottom: 20px;">
+
+      <!-- Card 1: Ventas del día -->
+      <div style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 22px 24px 24px;">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-tertiary);">Ventas del día</span>
+          <span style="width: 36px; height: 36px; border-radius: 10px; background: var(--cognac-wash); color: var(--cognac); display: inline-flex; align-items: center; justify-content: center;">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="2" y2="22"></line><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path></svg>
+          </span>
+        </div>
+        <div style="display: flex; align-items: baseline; gap: 4px; margin-top: 18px;">
+          <span style="font-family: var(--font-serif); font-weight: 700; font-size: 30px; color: var(--text-secondary); line-height: 1;">$</span>
+          <span style="font-family: var(--font-serif); font-weight: 800; font-size: 56px; line-height: 0.92; letter-spacing: -0.035em; color: var(--text-primary); font-variant-numeric: tabular-nums;">42,500</span>
+          <span style="font-family: var(--font-serif); font-weight: 700; font-size: 26px; color: var(--text-secondary); line-height: 1; letter-spacing: -0.02em;">.00</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 9px; margin-top: 16px;">
+          <span style="display: inline-flex; align-items: center; gap: 4px; padding: 4px 9px; border-radius: var(--radius-pill); background: var(--pine-wash); color: var(--pine); font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums;">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="19" y2="5"></line><polyline points="5 12 12 5 19 12"></polyline></svg>
+            +12%
+          </span>
+          <span style="font-size: 12.5px; color: var(--text-tertiary);">vs. la semana pasada</span>
+        </div>
+      </div>
+
+      <!-- Card 2: Efectivo físico en caja -->
+      <div style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 22px 24px 24px;">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-tertiary);">Efectivo físico en caja</span>
+          <span style="width: 36px; height: 36px; border-radius: 10px; background: var(--pine-wash); color: var(--pine); display: inline-flex; align-items: center; justify-content: center;">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="M6 12h.01M18 12h.01"></path></svg>
+          </span>
+        </div>
+        <div style="display: flex; align-items: baseline; gap: 4px; margin-top: 18px;">
+          <span style="font-family: var(--font-serif); font-weight: 700; font-size: 30px; color: var(--text-secondary); line-height: 1;">$</span>
+          <span style="font-family: var(--font-serif); font-weight: 800; font-size: 56px; line-height: 0.92; letter-spacing: -0.035em; color: var(--text-primary); font-variant-numeric: tabular-nums;">18,200</span>
+          <span style="font-family: var(--font-serif); font-weight: 700; font-size: 26px; color: var(--text-secondary); line-height: 1; letter-spacing: -0.02em;">.00</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 9px; margin-top: 16px;">
+          <span style="font-size: 12.5px; color: var(--text-tertiary);">Arqueo cuadrado · 2 cajas · corte 14:00</span>
+        </div>
+      </div>
+
+      <!-- Card 3: Facturación pendiente -->
+      <div style="background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 22px 24px 24px;">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+          <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-tertiary);">Facturación pendiente</span>
+          <span style="width: 36px; height: 36px; border-radius: 10px; background: var(--cognac-wash); color: var(--cognac); display: inline-flex; align-items: center; justify-content: center;">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><rect width="6" height="4" x="9" y="3" rx="1"></rect><path d="M9 12h6"></path><path d="M9 16h4"></path></svg>
+          </span>
+        </div>
+        <div style="display: flex; align-items: baseline; gap: 10px; margin-top: 18px;">
+          <span style="font-family: var(--font-serif); font-weight: 800; font-size: 56px; line-height: 0.92; letter-spacing: -0.035em; color: var(--text-primary); font-variant-numeric: tabular-nums;">14</span>
+          <span style="font-size: 17px; font-weight: 500; color: var(--text-secondary); padding-bottom: 6px;">CFDI por emitir</span>
+        </div>
+        <div style="display: flex; align-items: center; gap: 9px; margin-top: 16px;">
+          <a href="Auto-Factura.dc.html" style="display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--cognac-deep); text-decoration: none;" style-hover="text-decoration: underline;">
+            Emitir facturas
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"></path><path d="m12 5 7 7-7 7"></path></svg>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== ACTION STREAM (50/50 split) ===== -->
+    <section style="flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 20px; padding-bottom: 24px;">
+
+      <!-- LEFT — Alertas de IA -->
+      <div style="min-height: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); display: flex; flex-direction: column; overflow: hidden;">
+        <div style="flex: none; display: flex; align-items: center; gap: 9px; padding: 18px 22px 14px; border-bottom: 1px solid var(--border);">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="var(--pine)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.9 15.5A2 2 0 0 0 8.5 14L2.4 12.5a.5.5 0 0 1 0-1L8.5 10a2 2 0 0 0 1.4-1.4L11.5 2.4a.5.5 0 0 1 1 0L14 8.5a2 2 0 0 0 1.4 1.4l6.1 1.5a.5.5 0 0 1 0 1L15.5 14a2 2 0 0 0-1.4 1.4l-1.6 6.1a.5.5 0 0 1-1 0z"></path></svg>
+          <h2 style="margin: 0; font-family: var(--font-serif); font-weight: 800; font-size: 19px; letter-spacing: -0.02em; color: var(--text-primary);">Alertas de IA</h2>
+          <span style="margin-left: auto; font-size: 11px; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--pine); background: var(--pine-wash); padding: 3px 9px; border-radius: var(--radius-pill);">3 nuevas</span>
+        </div>
+        <div class="faro-feed" style="flex: 1; min-height: 0; overflow-y: auto; padding: 14px 18px;">
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            <sc-for list="{{ alerts }}" as="a" hint-placeholder-count="3">
+              <div style="display: flex; gap: 13px; padding: 16px; background: var(--surface-raised); border: 1px solid var(--border); border-left: 3px solid {{ a.accent }}; border-radius: var(--radius-md);">
+                <span style="flex: none; width: 36px; height: 36px; border-radius: 10px; background: {{ a.iconBg }}; color: {{ a.accent }}; display: inline-flex; align-items: center; justify-content: center;" data-alert-glyph="{{ a.icon }}"></span>
+                <div style="flex: 1; min-width: 0;">
+                  <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 3px;">
+                    <span style="font-size: 10px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: {{ a.accent }};">{{ a.tag }}</span>
+                  </div>
+                  <p style="margin: 0 0 4px; font-size: 14.5px; font-weight: 600; color: var(--text-primary); letter-spacing: -0.01em; line-height: 1.3;">{{ a.title }}</p>
+                  <p style="margin: 0 0 13px; font-size: 13px; color: var(--text-secondary); line-height: 1.45;">{{ a.body }}</p>
+                  <button style="display: inline-flex; align-items: center; gap: 7px; height: 36px; padding: 0 15px; border: 1.5px solid var(--cognac); border-radius: var(--radius-md); background: transparent; color: var(--cognac-deep); font-family: var(--font-sans); font-size: 13px; font-weight: 600; cursor: pointer; transition: background var(--dur-fast) var(--ease-out);" style-hover="background: var(--cognac-wash);" style-active="transform: scale(0.98);">
+                    <span data-alert-glyph="{{ a.ctaIcon }}" style="display: inline-flex;"></span>
+                    {{ a.cta }}
+                  </button>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT — Flujo en vivo -->
+      <div style="min-height: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); display: flex; flex-direction: column; overflow: hidden;">
+        <div style="flex: none; display: flex; align-items: center; gap: 9px; padding: 18px 22px 14px; border-bottom: 1px solid var(--border);">
+          <span style="width: 9px; height: 9px; border-radius: 50%; background: var(--pine); animation: faroLivePulse 1.6s var(--ease-in-out) infinite;"></span>
+          <h2 style="margin: 0; font-family: var(--font-serif); font-weight: 800; font-size: 19px; letter-spacing: -0.02em; color: var(--text-primary);">Flujo en vivo</h2>
+          <span style="margin-left: auto; font-size: 12.5px; color: var(--text-tertiary);">Tickets en tiempo real</span>
+        </div>
+        <div class="faro-feed" style="flex: 1; min-height: 0; overflow-y: auto; padding: 6px 0;">
+          <sc-for list="{{ feed }}" as="t" hint-placeholder-count="7">
+            <div style="display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 14px; padding: 13px 22px; border-bottom: 1px solid var(--border); animation: {{ t.anim }};">
+              <span style="flex: none; width: 38px; height: 38px; border-radius: 10px; background: {{ t.iconBg }}; color: {{ t.iconColor }}; display: inline-flex; align-items: center; justify-content: center;" data-feed-glyph="{{ t.method }}"></span>
+              <div style="min-width: 0;">
+                <div style="display: flex; align-items: center; gap: 8px;">
+                  <span style="font-size: 14.5px; font-weight: 600; color: var(--text-primary); letter-spacing: -0.01em;">Ticket #{{ t.ticket }}</span>
+                  <sc-if value="{{ t.isNew }}" hint-placeholder-val="{{ false }}">
+                    <span style="font-size: 9.5px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--pine); background: var(--pine-wash); padding: 2px 7px; border-radius: var(--radius-pill);">Nuevo</span>
+                  </sc-if>
+                </div>
+                <div style="font-size: 12.5px; color: var(--text-secondary); margin-top: 2px;">{{ t.detail }} · {{ t.caja }}</div>
+              </div>
+              <div style="text-align: right;">
+                <div style="font-size: 16px; font-weight: 700; color: var(--text-primary); font-variant-numeric: tabular-nums; letter-spacing: -0.01em;">{{ t.amountStr }}</div>
+                <div style="font-size: 11.5px; color: var(--text-tertiary); font-variant-numeric: tabular-nums;">{{ t.time }}</div>
+              </div>
+            </div>
+          </sc-for>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;: {&quot;width&quot;: 1440, &quot;height&quot;: 900}}">
+class Component extends DCLogic {
+  state = { feed: [], ticket: 8842, mounted: false, query: '', highlight: 0 };
+
+  REPORT = 'Reporte Conversacional.dc.html';
+  SUGGEST = [
+    { label: 'Compara varilla 3/8" y cemento vs. el mes anterior', icon: 'bars', tag: 'Comparativo de ventas' },
+    { label: 'Productos más vendidos esta semana', icon: 'trending', tag: 'Ventas' },
+    { label: '¿Qué productos están por agotarse?', icon: 'alert', tag: 'Inventario' },
+    { label: 'Ventas de hoy por categoría', icon: 'layers', tag: 'Ventas' },
+    { label: '¿Cuánto efectivo debería haber en caja?', icon: 'coins', tag: 'Caja' },
+    { label: 'Clientes de mayoreo con crédito pendiente', icon: 'users', tag: 'Clientes' },
+    { label: 'CFDI pendientes por emitir hoy', icon: 'receipt', tag: 'Facturación' },
+  ];
+
+  POOL = [
+    { detail: '3 productos', method: 'tarjeta', min: 280, max: 1900 },
+    { detail: 'Cemento + varilla', method: 'efectivo', min: 900, max: 4200 },
+    { detail: '1 producto', method: 'efectivo', min: 40, max: 320 },
+    { detail: 'Pedido mayoreo', method: 'transferencia', min: 3800, max: 12000 },
+    { detail: '5 productos', method: 'tarjeta', min: 600, max: 2600 },
+    { detail: 'Pintura + accesorios', method: 'efectivo', min: 320, max: 1500 },
+    { detail: '2 productos', method: 'tarjeta', min: 120, max: 780 },
+  ];
+
+  componentDidMount() {
+    // seed the feed with a few transactions, newest first
+    const seed = [];
+    for (let i = 0; i < 7; i++) seed.unshift(this.makeTx(i, false));
+    this.setState({ feed: seed });
+    this.drawGlyphs();
+    this._iv = setInterval(() => this.pushTx(), 3600);
+  }
+  componentDidUpdate() { this.drawGlyphs(); }
+  componentWillUnmount() { clearInterval(this._iv); }
+
+  pad(n) { return n < 10 ? '0' + n : '' + n; }
+  clockStr(offsetSec) {
+    const base = 14 * 3600 + 8 * 60 + 40; // 14:08:40 anchor
+    const t = base - offsetSec;
+    const h = Math.floor(t / 3600) % 24, m = Math.floor((t % 3600) / 60), s = t % 60;
+    return this.pad(h) + ':' + this.pad(m) + ':' + this.pad(s);
+  }
+
+  makeTx(ageIdx, isNew) {
+    const p = this.POOL[Math.floor(Math.random() * this.POOL.length)];
+    const amount = Math.round((p.min + Math.random() * (p.max - p.min)) / 5) * 5 + 0.0;
+    const cents = [0, 50, 0, 0][Math.floor(Math.random() * 4)];
+    const ticket = this.state.ticket - ageIdx;
+    return {
+      id: 'tx' + ticket + '_' + Math.random().toString(36).slice(2, 6),
+      ticket,
+      detail: p.detail,
+      method: p.method,
+      caja: Math.random() > 0.5 ? 'Caja 1' : 'Caja 2',
+      amount: amount + cents,
+      time: this.clockStr(ageIdx * 47 + Math.floor(Math.random() * 30)),
+      isNew,
+    };
+  }
+
+  pushTx() {
+    this.setState(s => {
+      const nextTicket = s.ticket + 1;
+      const tx = { ...this.makeTx(0, true), ticket: nextTicket, time: '14:08:51' };
+      const feed = [tx, ...s.feed.map(f => ({ ...f, isNew: false }))].slice(0, 9);
+      return { feed, ticket: nextTicket };
+    });
+    clearTimeout(this._clear);
+    this._clear = setTimeout(() => this.setState(s => ({ feed: s.feed.map(f => ({ ...f, isNew: false })) })), 1800);
+  }
+
+  drawGlyphs() {
+    const G = {
+      efectivo: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="12" x="2" y="6" rx="2"></rect><circle cx="12" cy="12" r="2"></circle><path d="M6 12h.01M18 12h.01"></path></svg>',
+      tarjeta: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="5" rx="2"></rect><line x1="2" x2="22" y1="10" y2="10"></line></svg>',
+      transferencia: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 3 4 4-4 4"></path><path d="M20 7H4"></path><path d="m8 21-4-4 4-4"></path><path d="M4 17h16"></path></svg>',
+      package: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7.5 4.27 9 5.15"></path><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"></path><path d="m3.3 7 8.7 5 8.7-5"></path><path d="M12 22V12"></path></svg>',
+      trending: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 7 13.5 15.5 8.5 10.5 2 17"></polyline><polyline points="16 7 22 7 22 13"></polyline></svg>',
+      receipt: '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1Z"></path><path d="M16 8h-6a2 2 0 1 0 0 4h4a2 2 0 1 1 0 4H8"></path><path d="M12 17.5v-11"></path></svg>',
+      cart: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="21" r="1"></circle><circle cx="19" cy="21" r="1"></circle><path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"></path></svg>',
+      file: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"></path><path d="M14 2v4a2 2 0 0 0 2 2h4"></path></svg>',
+      eye: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M2.06 12.35a1 1 0 0 1 0-.7 10.75 10.75 0 0 1 19.88 0 1 1 0 0 1 0 .7 10.75 10.75 0 0 1-19.88 0Z"></path><circle cx="12" cy="12" r="3"></circle></svg>',
+      search: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"></circle><path d="m21 21-4.3-4.3"></path></svg>',
+      bars: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="12" x2="12" y1="20" y2="10"></line><line x1="18" x2="18" y1="20" y2="4"></line><line x1="6" x2="6" y1="20" y2="16"></line></svg>',
+      alert: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"></path><path d="M12 9v4"></path><path d="M12 17h.01"></path></svg>',
+      layers: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"></path><path d="M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12"></path><path d="M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17"></path></svg>',
+      coins: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"></circle><path d="M18.09 10.37A6 6 0 1 1 10.34 18"></path><path d="M7 6h1v4"></path><path d="m16.71 13.88.7.71-2.82 2.82"></path></svg>',
+      users: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M22 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>',
+    };
+    document.querySelectorAll('[data-feed-glyph],[data-alert-glyph],[data-chip-glyph]').forEach(el => {
+      const k = el.getAttribute('data-feed-glyph') || el.getAttribute('data-alert-glyph') || el.getAttribute('data-chip-glyph');
+      if (G[k] && el.getAttribute('data-drawn') !== k) { el.innerHTML = G[k]; el.setAttribute('data-drawn', k); }
+    });
+  }
+
+  fmt(n) { return '$' + n.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+
+  norm(s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  getMatches() {
+    const q = this.norm(this.state.query.trim());
+    if (!q) return [];
+    return this.SUGGEST.filter(s => this.norm(s.label).includes(q) || this.norm(s.tag).includes(q));
+  }
+  onQuery = (e) => this.setState({ query: e.target.value, highlight: 0 });
+  clearQuery = () => { this.setState({ query: '', highlight: 0 }); const el = document.getElementById('faro-searchlight'); if (el) el.focus(); };
+  submit = () => { if (!this.state.query.trim()) return; window.location.href = this.REPORT; };
+  onKey = (e) => {
+    const m = this.getMatches();
+    if (e.key === 'ArrowDown') { e.preventDefault(); this.setState(s => ({ highlight: Math.min(s.highlight + 1, Math.max(0, m.length - 1)) })); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); this.setState(s => ({ highlight: Math.max(0, s.highlight - 1) })); }
+    else if (e.key === 'Enter') { e.preventDefault(); if (this.state.query.trim()) window.location.href = this.REPORT; }
+    else if (e.key === 'Escape') { this.setState({ query: '', highlight: 0 }); }
+  };
+
+  renderVals() {
+    const methodColors = {
+      efectivo: { c: 'var(--pine)', bg: 'var(--pine-wash)' },
+      tarjeta: { c: 'var(--cognac)', bg: 'var(--cognac-wash)' },
+      transferencia: { c: 'var(--macchiato)', bg: 'rgba(107,99,94,0.10)' },
+    };
+    const feed = this.state.feed.map(t => {
+      const mc = methodColors[t.method] || methodColors.efectivo;
+      return {
+        ...t,
+        amountStr: this.fmt(t.amount),
+        iconColor: mc.c,
+        iconBg: mc.bg,
+        anim: t.isNew ? 'faroFeedIn 320ms cubic-bezier(0.22,1,0.36,1)' : 'none',
+      };
+    });
+
+    const alerts = [
+      {
+        tag: 'Inventario crítico', accent: 'var(--negative)', iconBg: 'var(--negative-wash)', icon: 'package',
+        title: 'Cemento Tolteca CPC 30R — quedan 12 sacos',
+        body: 'Al ritmo de venta actual se agota en ~2 días. Faro sugiere reordenar 80 sacos con tu proveedor habitual.',
+        cta: 'Generar orden', ctaIcon: 'cart',
+      },
+      {
+        tag: 'Faro IA · demanda', accent: 'var(--pine)', iconBg: 'var(--pine-wash)', icon: 'trending',
+        title: 'Varilla 3/8" repunta +15% esta semana',
+        body: 'La obra de mayoreo está jalando inventario. Considera reforzar el stock antes del fin de semana.',
+        cta: 'Generar orden', ctaIcon: 'cart',
+      },
+      {
+        tag: 'Facturación', accent: 'var(--cognac)', iconBg: 'var(--cognac-wash)', icon: 'receipt',
+        title: '14 CFDI por emitir del día de hoy',
+        body: 'Clientes de mostrador con ticket pendiente de factura. Emítelas antes del corte para mantener el día cuadrado.',
+        cta: 'Emitir ahora', ctaIcon: 'file',
+      },
+    ];
+
+    const chips = [
+      { label: 'Comparar varilla vs. cemento', icon: 'bars', href: this.REPORT },
+      { label: 'Productos por agotarse', icon: 'alert', href: this.REPORT },
+      { label: 'Efectivo en caja', icon: 'coins', href: this.REPORT },
+    ];
+
+    const hasQuery = this.state.query.trim().length > 0;
+    const rawMatches = this.getMatches();
+    const matches = rawMatches.map((m, i) => ({
+      ...m,
+      href: this.REPORT,
+      bg: i === this.state.highlight ? 'var(--cognac-wash)' : 'transparent',
+    }));
+
+    return {
+      feed, alerts, chips,
+      query: this.state.query,
+      onQuery: this.onQuery,
+      onKey: this.onKey,
+      clearQuery: this.clearQuery,
+      submit: this.submit,
+      hasQuery,
+      showChips: !hasQuery,
+      showDropdown: hasQuery,
+      matches,
+      hasMatches: matches.length > 0,
+      noMatches: matches.length === 0,
+      searchBorder: hasQuery ? 'var(--cognac)' : 'var(--border-strong)',
+    };
+  }
+}
+</script>
+</body>
+</html>

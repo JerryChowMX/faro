@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Faro Móvil · Ajustes</title>
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/fonts.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/colors.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/typography.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/spacing.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/base.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/styles.css">
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="app.js"></script>
+  <style>
+    html, body {
+      margin: 0;
+      background: var(--bg);
+      font-family: var(--font-sans);
+      color: var(--text-primary);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .mobile-header {
+      height: 60px;
+      padding: 0 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface-raised);
+      flex-shrink: 0;
+    }
+
+    .mobile-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      padding-bottom: 90px;
+    }
+
+    .mobile-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 68px;
+      background: var(--surface-raised);
+      border-top: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      z-index: 100;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      text-decoration: none;
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 600;
+    }
+    .nav-item.active {
+      color: var(--cognac);
+    }
+
+    .setting-card-mobile {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .form-group-mobile {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      margin-bottom: 12px;
+    }
+    
+    label {
+      font-size: 10px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+    }
+
+    input, select {
+      height: 38px;
+      border: 1px solid var(--border-strong);
+      border-radius: 8px;
+      background: var(--surface-raised);
+      color: var(--text-primary);
+      padding: 0 10px;
+      font-size: 13.5px;
+      outline: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- HEADER -->
+  <header class="mobile-header">
+    <span style="font-family: var(--font-serif); font-weight: 800; font-size: 20px;">Ajustes</span>
+  </header>
+
+  <!-- CONTENT -->
+  <main class="mobile-content">
+    
+    <!-- Business Profile -->
+    <div class="setting-card-mobile">
+      <h2 style="margin: 0 0 14px; font-family: var(--font-serif); font-size: 17px; font-weight: 800;">Ferretería San José</h2>
+      
+      <div class="form-group-mobile">
+        <label>RFC</label>
+        <input type="text" id="m-rfc" value="FJS-150220-3A2" onchange="saveMobProfile()" />
+      </div>
+
+      <div class="form-group-mobile">
+        <label>Régimen Fiscal</label>
+        <select id="m-regime" onchange="saveMobProfile()">
+          <option value="601">601 - Gral. Personas Morales</option>
+          <option value="612">612 - Personas Físicas Act. Emp.</option>
+          <option value="626">626 - RESICO</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Appearance -->
+    <div class="setting-card-mobile">
+      <h2 style="margin: 0 0 12px; font-family: var(--font-serif); font-size: 17px; font-weight: 800;">Apariencia</h2>
+      <div style="display: flex; align-items: center; justify-content: space-between;">
+        <span style="font-size: 13px; color: var(--text-secondary);">Tema global</span>
+        
+        <div style="display: inline-flex; align-items: center; background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); padding: 3px;">
+          <button onclick="setMobTheme('light')" id="m-theme-light" style="border: none; border-radius: var(--radius-pill); height: 26px; padding: 0 8px; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; gap: 3px;">
+            <i data-lucide="sun" size="10"></i> Day
+          </button>
+          <button onclick="setMobTheme('dark')" id="m-theme-dark" style="border: none; border-radius: var(--radius-pill); height: 26px; padding: 0 8px; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center; gap: 3px;">
+            <i data-lucide="moon" size="10"></i> Night
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SAT Status -->
+    <div class="setting-card-mobile">
+      <h2 style="margin: 0 0 8px; font-family: var(--font-serif); font-size: 17px; font-weight: 800;">Estatus del SAT</h2>
+      <div style="display: flex; align-items: center; gap: 8px; color: var(--pine); font-size: 13px; font-weight: 600;">
+        <i data-lucide="shield-check" size="16"></i>
+        <span>Conexión activa SAT (CFDI 4.0)</span>
+      </div>
+      <p style="margin: 6px 0 0; font-size: 11.5px; color: var(--text-tertiary);">Certificados vigentes hasta Noviembre de 2028.</p>
+    </div>
+
+  </main>
+
+  <!-- MOBILE NAVIGATION -->
+  <nav class="mobile-nav">
+    <a href="mobile-command-center.html" class="nav-item">
+      <i data-lucide="home" size="20"></i>
+      <span>Inicio</span>
+    </a>
+    <a href="mobile-inventario.html" class="nav-item">
+      <i data-lucide="package" size="20"></i>
+      <span>Stock</span>
+    </a>
+    <a href="mobile-reportes.html" class="nav-item">
+      <i data-lucide="bar-chart-2" size="20"></i>
+      <span>Insights</span>
+    </a>
+    <a href="mobile-cuenta.html" class="nav-item active">
+      <i data-lucide="settings" size="20"></i>
+      <span>Ajustes</span>
+    </a>
+    <a href="mobile-factura.html" class="nav-item">
+      <i data-lucide="receipt" size="20"></i>
+      <span>SAT QR</span>
+    </a>
+  </nav>
+
+  <script>
+    function renderMobileSettings() {
+      const theme = Faro.getTheme();
+      const light = document.getElementById('m-theme-light');
+      const dark = document.getElementById('m-theme-dark');
+
+      if (theme === 'dark') {
+        dark.style.background = 'var(--cognac)';
+        dark.style.color = 'var(--text-on-brand)';
+        light.style.background = 'transparent';
+        light.style.color = 'var(--text-secondary)';
+      } else {
+        light.style.background = 'var(--cognac)';
+        light.style.color = 'var(--text-on-brand)';
+        dark.style.background = 'transparent';
+        dark.style.color = 'var(--text-secondary)';
+      }
+
+      lucide.createIcons();
+    }
+
+    function setMobTheme(theme) {
+      Faro.setTheme(theme);
+      renderMobileSettings();
+    }
+
+    function saveMobProfile() {
+      const rfc = document.getElementById('m-rfc').value;
+      const client = Faro.getClient();
+      client.rfc = rfc;
+      Faro.setClient(client);
+    }
+
+    Faro.on('theme-updated', renderMobileSettings);
+    
+    document.addEventListener('DOMContentLoaded', () => {
+      renderMobileSettings();
+    });
+  </script>
+</body>
+</html>

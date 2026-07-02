@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Faro · Pantalla del cliente</title>
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/fonts.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/colors.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/typography.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/spacing.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/base.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/styles.css">
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="app.js"></script>
+  <style>
+    html, body {
+      margin: 0;
+      background: var(--bg);
+      font-family: var(--font-sans);
+      color: var(--text-primary);
+      height: 100vh;
+      overflow: hidden;
+    }
+    @keyframes faroLiveDot { 0%,100% { opacity: 1; } 50% { opacity: 0.3; } }
+    @keyframes faroQrHalo { 0%,100% { transform: scale(1); opacity: 0.55; } 50% { transform: scale(1.04); opacity: 0.9; } }
+    @keyframes faroSuccessPop { from { opacity: 0; transform: scale(0.95) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+  </style>
+</head>
+<body>
+
+  <!-- Main customer screen container -->
+  <div style="width: 100%; height: 100%; display: flex; overflow: hidden;" id="customer-main-view">
+
+    <!-- ============ LEFT — Tu Compra (the ledger) ============ -->
+    <div style="flex: 0 0 50%; height: 100%; box-sizing: border-box; padding: 46px 44px 40px 52px; display: flex; flex-direction: column;">
+      <!-- header -->
+      <div style="flex: none;">
+        <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 8px;">
+          <span style="width: 9px; height: 9px; border-radius: 50%; background: var(--pine); animation: faroLiveDot 1.8s var(--ease-in-out) infinite;" id="live-dot-indicator"></span>
+          <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-tertiary);" id="checkout-status-label">Compra en curso</span>
+        </div>
+        <h1 style="margin: 0; font-family: var(--font-serif); font-weight: 800; font-size: 46px; letter-spacing: -0.03em; color: var(--text-primary); line-height: 1;" id="customer-view-heading">Tu compra</h1>
+      </div>
+
+      <!-- items -->
+      <div style="flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: flex-start; gap: 4px; margin: 24px 0; overflow-y: auto;" id="customer-items-list">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- totals -->
+      <div style="flex: none;">
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 2px 2px 6px;">
+          <span style="font-size: 15px; color: var(--text-secondary);">Subtotal</span>
+          <span style="font-size: 15px; color: var(--text-secondary); font-variant-numeric: tabular-nums;" id="subtotal-val">$0.00</span>
+        </div>
+        <div style="display: flex; align-items: center; justify-content: space-between; padding: 0 2px 16px;">
+          <span style="font-size: 15px; color: var(--text-secondary);">IVA (16%)</span>
+          <span style="font-size: 15px; color: var(--text-secondary); font-variant-numeric: tabular-nums;" id="iva-val">$0.00</span>
+        </div>
+        <div style="display: flex; align-items: flex-end; justify-content: space-between; border-top: 2px solid var(--border-strong); padding-top: 18px;">
+          <span style="font-size: 13px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-tertiary); padding-bottom: 14px;">Total a pagar</span>
+          <div style="display: flex; align-items: baseline; gap: 5px;">
+            <span style="font-family: var(--font-serif); font-weight: 700; font-size: 32px; color: var(--text-secondary); line-height: 1;">$</span>
+            <span style="font-family: var(--font-serif); font-weight: 800; font-size: 74px; line-height: 0.9; letter-spacing: -0.03em; color: var(--text-primary); font-variant-numeric: tabular-nums;" id="total-val">0.00</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============ RIGHT — Auto-Factura zone ============ -->
+    <div style="flex: 1; height: 100%; box-sizing: border-box; padding: 22px 22px 22px 0;">
+      <div style="position: relative; width: 100%; height: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 28px; box-shadow: var(--shadow-md); display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 48px 44px; box-sizing: border-box;" id="factura-card-container">
+
+        <!-- content area: normal state -->
+        <div style="display: flex; flex-direction: column; align-items: center; width: 100%; height: 100%; justify-content: center;" id="factura-normal-state">
+          <!-- eyebrow -->
+          <div style="display: inline-flex; align-items: center; gap: 7px; margin-bottom: 18px;">
+            <i data-lucide="sparkles" style="color: var(--pine);" size="15"></i>
+            <span style="font-size: 12px; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; color: var(--pine);">Facturación automática</span>
+          </div>
+
+          <!-- header -->
+          <h2 style="margin: 0 0 28px; font-family: var(--font-serif); font-weight: 800; font-size: 32px; line-height: 1.12; letter-spacing: -0.02em; color: var(--text-primary); text-align: center; max-width: 360px; text-wrap: balance;">Genera tu factura en segundos</h2>
+
+          <!-- QR with halo -->
+          <div style="position: relative; display: flex; align-items: center; justify-content: center; margin-bottom: 28px;" id="qr-wrapper">
+            <div style="position: absolute; width: 312px; height: 312px; border-radius: 36px; background: var(--cognac-wash); animation: faroQrHalo 3.2s var(--ease-in-out) infinite;"></div>
+            <div style="position: relative; background: #FFFFFF; border-radius: 22px; padding: 22px; box-shadow: var(--shadow-lg);">
+              <div id="faro-qr" style="width: 244px; height: 244px; cursor: pointer;" title="Haz clic para simular el escaneo con el móvil"></div>
+            </div>
+          </div>
+
+          <!-- subtext -->
+          <p style="margin: 0; font-size: 17px; line-height: 1.5; color: var(--text-secondary); text-align: center; max-width: 380px; text-wrap: pretty;">
+            Escanea con tu cámara. <span style="color: var(--text-primary); font-weight: 600;">Faro IA</span> completará tus datos fiscales automáticamente.
+          </p>
+        </div>
+
+        <!-- content area: checkout success state (hidden initially) -->
+        <div style="display: none; flex-direction: column; align-items: center; justify-content: center; width: 100%; height: 100%; text-align: center; animation: faroSuccessPop 320ms var(--ease-out);" id="factura-success-state">
+          <span style="width: 72px; height: 72px; border-radius: 50%; background: var(--pine-wash); color: var(--pine); display: inline-flex; align-items: center; justify-content: center; margin-bottom: 24px;">
+            <i data-lucide="check" size="40"></i>
+          </span>
+          <h2 style="margin: 0 0 12px; font-family: var(--font-serif); font-weight: 800; font-size: 36px; letter-spacing: -0.02em; color: var(--text-primary);">¡Pago Exitoso!</h2>
+          <p style="margin: 0 0 24px; font-size: 17px; color: var(--text-secondary); max-width: 320px;" id="success-message">Tu ticket #8242 ha sido registrado correctamente.</p>
+          
+          <div style="background: var(--surface-raised); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 18px 24px; width: 100%; max-width: 340px; margin-bottom: 30px; box-sizing: border-box;">
+            <div style="font-size: 12px; font-weight: 600; text-transform: uppercase; color: var(--text-tertiary); letter-spacing: 0.08em; margin-bottom: 6px;">Total cobrado</div>
+            <div style="font-family: var(--font-serif); font-weight: 800; font-size: 38px; color: var(--pine);" id="success-total">$0.00</div>
+          </div>
+          
+          <p style="margin: 0; font-size: 14.5px; line-height: 1.45; color: var(--text-secondary); max-width: 320px;">
+            Si necesitas CFDI fiscal, escanea el código QR de arriba para completarlo en tu celular en segundos.
+          </p>
+        </div>
+
+        <!-- trust seal: Faro. logo -->
+        <div style="position: absolute; bottom: 26px; right: 32px; display: flex; align-items: center; gap: 8px;">
+          <i data-lucide="shield-check" size="16" style="color: var(--text-tertiary);"></i>
+          <div style="display: flex; align-items: baseline;">
+            <span style="font-family: var(--font-serif); font-weight: 800; font-size: 22px; letter-spacing: -0.03em; color: var(--text-secondary); line-height: 1;">Faro</span>
+            <span style="font-family: var(--font-serif); font-weight: 800; font-size: 22px; color: var(--cognac); line-height: 1;">.</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    let activeTicket = '';
+
+    function updateClientScreen() {
+      const cart = Faro.getCart();
+      const catalog = Faro.getCatalog();
+      const isMay = cart.mode === 'mayoreo';
+      const list = document.getElementById('customer-items-list');
+
+      list.innerHTML = '';
+      
+      let subtotal = 0;
+
+      if (cart.items.length === 0) {
+        list.innerHTML = `
+          <div style="flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--text-disabled); gap: 14px;">
+            <i data-lucide="shopping-bag" size="48"></i>
+            <span style="font-size: 16px; font-weight: 500;">Listo para iniciar compra</span>
+          </div>
+        `;
+      } else {
+        cart.items.forEach(c => {
+          const p = catalog.find(x => x.id === c.id);
+          if (!p) return;
+
+          const price = isMay ? p.mayoreo : p.retail;
+          const linePrice = price * c.qty;
+          subtotal += linePrice;
+
+          const row = document.createElement('div');
+          row.style.cssText = `display: flex; align-items: center; gap: 18px; padding: 18px 2px; border-bottom: 1px solid var(--border);`;
+          
+          row.innerHTML = `
+            <div style="flex: 1; min-width: 0;">
+              <div style="font-size: 19px; font-weight: 600; color: var(--text-primary); letter-spacing: -0.01em; line-height: 1.25;">${p.name}</div>
+              <div style="font-size: 14.5px; color: var(--text-secondary); margin-top: 4px; font-variant-numeric: tabular-nums;">
+                ${c.qty} × ${Faro.fmt(price)}
+              </div>
+            </div>
+            <div style="flex: none; font-size: 20px; font-weight: 600; color: var(--text-primary); font-variant-numeric: tabular-nums; letter-spacing: -0.01em;">
+              ${Faro.fmt(linePrice)}
+            </div>
+          `;
+          list.appendChild(row);
+        });
+      }
+
+      const iva = subtotal * 0.16;
+      const total = subtotal + iva;
+
+      document.getElementById('subtotal-val').textContent = Faro.fmt(subtotal);
+      document.getElementById('iva-val').textContent = Faro.fmt(iva);
+      document.getElementById('total-val').textContent = total.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      // Generate dynamic QR
+      drawQR(activeTicket || 'pending');
+      lucide.createIcons();
+    }
+
+    // Deterministic QR Matrix drawing
+    function drawQR(ticket) {
+      const el = document.getElementById('faro-qr');
+      if (!el) return;
+
+      const N = 29;
+      const m = Array.from({ length: N }, () => Array(N).fill(false));
+      const reserved = Array.from({ length: N }, () => Array(N).fill(false));
+
+      const finder = (r0, c0) => {
+        for (let i = -1; i <= 7; i++) for (let j = -1; j <= 7; j++) {
+          const r = r0 + i, c = c0 + j;
+          if (r < 0 || c < 0 || r >= N || c >= N) continue;
+          reserved[r][c] = true;
+          const edge = (i === 0 || i === 6 || j === 0 || j === 6);
+          const core = (i >= 2 && i <= 4 && j >= 2 && j <= 4);
+          m[r][c] = (i >= 0 && i <= 6 && j >= 0 && j <= 6) && (edge || core);
+        }
+      };
+      finder(0, 0); finder(0, N - 7); finder(N - 7, 0);
+
+      // timing patterns
+      for (let i = 8; i < N - 8; i++) { m[6][i] = i % 2 === 0; m[i][6] = i % 2 === 0; reserved[6][i] = true; reserved[i][6] = true; }
+
+      // alignment pattern
+      const a0 = N - 9;
+      for (let i = -2; i <= 2; i++) for (let j = -2; j <= 2; j++) {
+        const r = a0 + i, c = a0 + j; reserved[r][c] = true;
+        m[r][c] = (Math.max(Math.abs(i), Math.abs(j)) !== 1);
+      }
+
+      // deterministic data fill based on ticket number hash
+      let seed = 0x9e3779b1;
+      for (let i = 0; i < ticket.length; i++) seed += ticket.charCodeAt(i) * 1103515245;
+      
+      const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 0xffffffff; };
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+        if (!reserved[r][c]) m[r][c] = rnd() > 0.45;
+      }
+
+      const px = 8;
+      let rects = '';
+      for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
+        if (m[r][c]) rects += `<rect x="${c * px}" y="${r * px}" width="${px}" height="${px}" rx="1.2"/>`;
+      }
+      const dim = N * px;
+      el.innerHTML = `<svg width="100%" height="100%" viewBox="0 0 ${dim} ${dim}" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges" style="display:block; fill: var(--text-primary);">${rects}</svg>`;
+    }
+
+    // Clicking the QR code simulates a mobile scan
+    document.getElementById('faro-qr').addEventListener('click', () => {
+      if (activeTicket) {
+        window.open(`mobile-factura.html?ticket=${activeTicket}`, '_blank');
+      } else {
+        alert('Realiza la compra en la terminal de cobro primero para generar tu ticket y factura.');
+      }
+    });
+
+    // --- SETUP SYNC TRIGGERS ---
+    Faro.on('cart-updated', () => {
+      // Restore normal state if cart has items
+      document.getElementById('factura-normal-state').style.display = 'flex';
+      document.getElementById('factura-success-state').style.display = 'none';
+      document.getElementById('live-dot-indicator').style.background = 'var(--pine)';
+      document.getElementById('checkout-status-label').textContent = 'Compra en curso';
+      document.getElementById('customer-view-heading').textContent = 'Tu compra';
+      activeTicket = '';
+      updateClientScreen();
+    });
+
+    Faro.on('checkout-completed', (data) => {
+      // Transition to Success confirmation state
+      activeTicket = data.ticket;
+      
+      // Update success card view
+      document.getElementById('success-message').textContent = `Tu ticket #${data.ticket} ha sido registrado correctamente.`;
+      document.getElementById('success-total').textContent = Faro.fmt(data.total);
+      
+      document.getElementById('factura-normal-state').style.display = 'none';
+      document.getElementById('factura-success-state').style.display = 'flex';
+      
+      document.getElementById('live-dot-indicator').style.background = 'var(--text-disabled)';
+      document.getElementById('checkout-status-label').textContent = 'Compra completada';
+      document.getElementById('customer-view-heading').textContent = 'Gracias';
+
+      // Re-draw QR to tie it to the checkout ticket ID
+      drawQR(data.ticket);
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateClientScreen();
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Faro · Ajustes del Negocio</title>
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/fonts.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/colors.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/typography.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/spacing.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/tokens/base.css">
+  <link rel="stylesheet" href="_ds/faro-design-system-d3703a9f-63d5-4eee-ae2e-202bd0f4d11f/styles.css">
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script src="app.js"></script>
+  <style>
+    html, body {
+      margin: 0;
+      background: var(--bg);
+      font-family: var(--font-sans);
+      color: var(--text-primary);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+    
+    label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    input, select {
+      height: 44px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--surface-raised);
+      color: var(--text-primary);
+      padding: 0 14px;
+      font-family: var(--font-sans);
+      font-size: 14.5px;
+      outline: none;
+      box-sizing: border-box;
+    }
+    input:focus, select:focus {
+      border-color: var(--cognac);
+      box-shadow: 0 0 0 3px var(--cognac-wash);
+    }
+    
+    .setting-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============ GLOBAL HEADER ============ -->
+  <header style="flex: none; height: 76px; padding: 0 48px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--border);">
+    <div style="display: flex; align-items: center; gap: 30px;">
+      <div style="display: flex; align-items: baseline;">
+        <span style="font-family: var(--font-serif); font-weight: 800; font-size: 30px; letter-spacing: -0.03em; color: var(--text-primary); line-height: 1;">Faro</span>
+        <span style="font-family: var(--font-serif); font-weight: 800; font-size: 30px; color: var(--cognac); line-height: 1;">.</span>
+      </div>
+      <nav style="display: flex; align-items: center; gap: 4px;">
+        <a href="command-center.html" style="padding: 8px 14px; border-radius: var(--radius-md); font-size: 14px; font-weight: 500; color: var(--text-secondary); text-decoration: none;" style-hover="background: var(--surface);">Inicio</a>
+        <a href="inventario.html" style="padding: 8px 14px; border-radius: var(--radius-md); font-size: 14px; font-weight: 500; color: var(--text-secondary); text-decoration: none;" style-hover="background: var(--surface);">Inventario</a>
+        <a href="reportes.html" style="padding: 8px 14px; border-radius: var(--radius-md); font-size: 14px; font-weight: 500; color: var(--text-secondary); text-decoration: none;" style-hover="background: var(--surface);">Reportes</a>
+        <a href="cuenta.html" style="padding: 8px 14px; border-radius: var(--radius-md); font-size: 14px; font-weight: 600; color: var(--text-primary); text-decoration: none; background: var(--surface);">Cuenta</a>
+      </nav>
+    </div>
+    
+    <div style="display: flex; align-items: center; gap: 18px;">
+      <span style="font-size: 13px; color: var(--text-secondary);">Configuración</span>
+      <div style="display: flex; align-items: center; gap: 11px; padding: 5px 14px 5px 5px; border: 1px solid var(--border); border-radius: var(--radius-pill); background: var(--surface);">
+        <span style="width: 34px; height: 34px; border-radius: 50%; background: var(--cognac); color: var(--text-on-brand); display: inline-flex; align-items: center; justify-content: center; font-family: var(--font-serif); font-weight: 800; font-size: 15px; letter-spacing: -0.02em;">MV</span>
+        <div style="display: flex; flex-direction: column; line-height: 1.15;">
+          <span style="font-size: 13.5px; font-weight: 600; color: var(--text-primary);">Marisol Vega</span>
+          <span style="font-size: 11.5px; color: var(--text-tertiary);">Ferretería San José</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ BODY ============ -->
+  <div style="flex: 1; min-height: 0; padding: 32px 48px; display: flex; flex-direction: column; gap: 24px; overflow-y: auto;">
+    
+    <div style="flex-shrink: 0;">
+      <span style="font-size: 11px; font-weight: 600; letter-spacing: 0.12em; text-transform: uppercase; color: var(--cognac);">Ajustes Generales</span>
+      <h1 style="margin: 6px 0 2px; font-family: var(--font-serif); font-weight: 800; font-size: 38px; letter-spacing: -0.02em; color: var(--text-primary);">Cuenta del Negocio</h1>
+    </div>
+
+    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 28px;">
+      
+      <!-- LEFT COLUMN: Business details -->
+      <div>
+        <div class="setting-card">
+          <h2 style="margin: 0 0 20px; font-family: var(--font-serif); font-weight: 800; font-size: 20px; letter-spacing: -0.01em;">Perfil de la empresa</h2>
+          
+          <div class="form-group">
+            <label for="biz-name">Razón Social</label>
+            <input type="text" id="biz-name" value="Ferretería San José de Saltillo S.A. de C.V." onchange="saveProfile()" />
+          </div>
+
+          <div class="form-group">
+            <label for="biz-rfc">RFC del Negocio</label>
+            <input type="text" id="biz-rfc" value="FJS-150220-3A2" onchange="saveProfile()" />
+          </div>
+
+          <div class="form-group">
+            <label for="biz-regime">Régimen Fiscal</label>
+            <select id="biz-regime" onchange="saveProfile()">
+              <option value="601">601 - General de Ley Personas Morales</option>
+              <option value="612">612 - Personas Físicas con Actividades Empresariales</option>
+              <option value="626">626 - Régimen Simplificado de Confianza (RESICO)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="setting-card">
+          <h2 style="margin: 0 0 16px; font-family: var(--font-serif); font-weight: 800; font-size: 20px; letter-spacing: -0.01em;">Preferencias del sistema</h2>
+          
+          <div style="display: flex; align-items: center; justify-content: space-between; padding: 6px 0;">
+            <div>
+              <div style="font-size: 15px; font-weight: 600;">Tema visual</div>
+              <div style="font-size: 12.5px; color: var(--text-secondary); margin-top: 2px;">Cambia la apariencia global de todas las pantallas</div>
+            </div>
+            <div style="display: inline-flex; align-items: center; background: var(--surface-raised); border: 1px solid var(--border-strong); border-radius: var(--radius-pill); padding: 4px;">
+              <button onclick="setTheme('light')" id="btn-theme-light" style="border: none; border-radius: var(--radius-pill); height: 32px; padding: 0 14px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;">
+                <i data-lucide="sun" size="12"></i> Day Shift
+              </button>
+              <button onclick="setTheme('dark')" id="btn-theme-dark" style="border: none; border-radius: var(--radius-pill); height: 32px; padding: 0 14px; font-size: 12px; font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 5px;">
+                <i data-lucide="moon" size="12"></i> Night Shift
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT COLUMN: SAT invoicing integration -->
+      <div>
+        <div class="setting-card">
+          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px;">
+            <h2 style="margin: 0; font-family: var(--font-serif); font-weight: 800; font-size: 20px; letter-spacing: -0.01em;">Facturación SAT (CFDI 4.0)</h2>
+            <span style="font-size: 11px; font-weight: 600; background: var(--pine-wash); color: var(--pine); padding: 4px 9px; border-radius: var(--radius-pill); display: inline-flex; align-items: center; gap: 5px;">
+              <span style="width: 6px; height: 6px; border-radius: 50%; background: var(--pine);"></span>Conectado
+            </span>
+          </div>
+
+          <div style="background: var(--pine-wash); border: 1px solid var(--pine-soft); border-radius: 10px; padding: 14px; font-size: 13.5px; color: var(--pine); line-height: 1.45; margin-bottom: 20px;">
+            Conexión activa con el SAT. Certificados CSD vigentes y validados para firma y timbrado de facturas automáticas hasta <strong>2028-11-20</strong>.
+          </div>
+
+          <div class="form-group">
+            <label>Certificado Sello Digital (CSD)</label>
+            <div style="display: flex; gap: 10px;">
+              <input type="text" value="CSD_FJS1502203A2_20241120.cer" style="flex: 1;" readonly />
+              <button class="btn-control" style="height: 44px;"><i data-lucide="upload-cloud" size="16"></i></button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Llave Privada (.key)</label>
+            <div style="display: flex; gap: 10px;">
+              <input type="text" value="CSD_FJS1502203A2_20241120.key" style="flex: 1;" readonly />
+              <button class="btn-control" style="height: 44px;"><i data-lucide="upload-cloud" size="16"></i></button>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label>Contraseña de Llave Privada</label>
+            <input type="password" value="********" readonly />
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" style="display: none; position: absolute; bottom: 28px; left: 50%; transform: translateX(-50%); background: var(--pine); color: var(--alabaster-cream); padding: 14px 24px; border-radius: 12px; box-shadow: var(--shadow-lg); align-items: center; gap: 12px; font-size: 15px; font-weight: 600; z-index: 110;">
+    <i data-lucide="check" size="20"></i>
+    <span id="toast-msg">Cambios guardados</span>
+  </div>
+
+  <script>
+    function loadSettings() {
+      // Restore theme button visual states
+      const theme = Faro.getTheme();
+      const lightBtn = document.getElementById('btn-theme-light');
+      const darkBtn = document.getElementById('btn-theme-dark');
+
+      if (theme === 'dark') {
+        darkBtn.style.background = 'var(--cognac)';
+        darkBtn.style.color = 'var(--text-on-brand)';
+        lightBtn.style.background = 'transparent';
+        lightBtn.style.color = 'var(--text-secondary)';
+      } else {
+        lightBtn.style.background = 'var(--cognac)';
+        lightBtn.style.color = 'var(--text-on-brand)';
+        darkBtn.style.background = 'transparent';
+        darkBtn.style.color = 'var(--text-secondary)';
+      }
+
+      // Restore profile details
+      const profile = Faro.getClient();
+      if (profile) {
+        // Mock restore values
+      }
+
+      lucide.createIcons();
+    }
+
+    function setTheme(theme) {
+      Faro.setTheme(theme);
+      loadSettings();
+      showToast('Tema de la aplicación actualizado globalmente');
+    }
+
+    function saveProfile() {
+      const name = document.getElementById('biz-name').value;
+      const rfc = document.getElementById('biz-rfc').value;
+      
+      const client = Faro.getClient();
+      client.name = name;
+      client.rfc = rfc;
+      Faro.setClient(client);
+
+      showToast('Perfil de la empresa guardado');
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-msg').textContent = msg;
+      toast.style.display = 'flex';
+      setTimeout(() => {
+        toast.style.display = 'none';
+      }, 3000);
+    }
+
+    // --- SETUP SYNC TRIGGERS ---
+    Faro.on('theme-updated', loadSettings);
+
+    document.addEventListener('DOMContentLoaded', () => {
+      loadSettings();
+    });
+  </script>
+</body>
+</html>
