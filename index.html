@@ -476,7 +476,7 @@
           <div class="macbook-frame" id="macbook-frame">
             <div class="macbook-camera"></div>
             <div class="macbook-screen">
-              <iframe id="iframe-target" src="command-center.html"></iframe>
+              <iframe id="iframe-target" src=""></iframe>
             </div>
             <div class="macbook-lip"></div>
           </div>
@@ -515,15 +515,41 @@
       const iframeDesktop = document.getElementById('iframe-target');
       const iframeMobile = document.getElementById('iframe-target-mobile');
 
-      // Sync active page inside the correct frame
       if (device === 'desktop') {
         macbook.style.display = 'flex';
         iphone.style.display = 'none';
+        
+        // Define screen design resolutions
+        let w = 1440, h = 900;
+        if (url === 'cashier-terminal.html') { w = 1366; h = 768; }
+        else if (url === 'customer-display.html') { w = 1024; h = 768; }
+        
+        // Apply fixed design size to iframe
+        iframeDesktop.style.width = w + 'px';
+        iframeDesktop.style.height = h + 'px';
+        
+        // Scale to fit the 1052x652 macbook viewport
+        const scaleX = 1052 / w;
+        const scaleY = 652 / h;
+        const scale = Math.min(scaleX, scaleY);
+        
+        iframeDesktop.style.transform = `scale(${scale})`;
+        iframeDesktop.style.transformOrigin = 'top left';
+        
+        // Center the scaled screen inside the laptop bezel
+        const leftOffset = (1052 - (w * scale)) / 2;
+        const topOffset = (652 - (h * scale)) / 2;
+        iframeDesktop.style.position = 'absolute';
+        iframeDesktop.style.left = leftOffset + 'px';
+        iframeDesktop.style.top = topOffset + 'px';
+
         iframeDesktop.src = url;
         iframeMobile.src = '';
       } else {
         macbook.style.display = 'none';
         iphone.style.display = 'flex';
+        
+        // Mobile iframe fits standard viewport (366x820)
         iframeMobile.src = url;
         iframeDesktop.src = '';
       }
@@ -592,17 +618,19 @@
       wrapper.style.transform = `scale(${scale})`;
     }
 
-    // Initialize theme state on the simulator button
+    // Initialize state
     document.addEventListener('DOMContentLoaded', () => {
       updateThemeButton(Faro.getTheme());
-      adjustScale();
+      
+      // Load initial screen on startup (Command Center)
+      loadScreen(null, 'command-center.html', 'desktop', 'Faro · Command Center');
+      
       window.addEventListener('resize', adjustScale);
     });
 
     // Listen for cross-frame checkout triggers to load invoicing
     Faro.on('checkout-completed', (data) => {
-      // If client display is active in simulator, let it react naturally.
-      // If we wish to trigger a checkout notification we can log it here.
+      // Handle checkout events
     });
   </script>
 </body>
